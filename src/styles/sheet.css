@@ -1,0 +1,318 @@
+:root {
+	--sheet-scrim: rgb(11 12 9 / 0.69);
+	--sheet-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--sheet-duration: 760ms;
+	--sheet-leave-duration: 560ms;
+	--sheet-leave-ease: cubic-bezier(0.5, 0, 0.9, 0.7);
+	--sheet-scrim-leave-ease: cubic-bezier(0.45, 0, 0.55, 1);
+	--paper-offwhite: oklch(97% 0.008 91);
+	--paper-grain: url('../assets/texture/paper-grain.svg');
+	--sheet-rule: oklch(82.6% 0.007 97);
+	--sheet-muted: oklch(52% 0.005 107);
+}
+
+@media screen and (prefers-color-scheme: dark) {
+	:root {
+		--paper-offwhite: oklch(21.5% 0.006 91);
+		--sheet-rule: oklch(36% 0.007 97);
+		--sheet-muted: oklch(70% 0.005 107);
+	}
+}
+
+@media (prefers-contrast: more) {
+	:root {
+		--sheet-muted: var(--ink);
+	}
+}
+
+/* Also for a sheet rendered open. */
+html:has(dialog.sheet[open]) {
+	overflow: hidden;
+}
+
+.sheet {
+	--sheet-gap: 12px;
+	--sheet-width: calc(100vw - 2 * var(--sheet-gap));
+	--u: calc(var(--sheet-width) / 1480);
+
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	margin: 0;
+	padding: var(--sheet-gap) 0;
+	border: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	background: var(--sheet-scrim);
+	color: var(--ink);
+	transition: background-color var(--sheet-duration) var(--sheet-ease);
+}
+
+.sheet:not([open]) {
+	display: none;
+}
+
+/* The dialog itself is the dimmed area. */
+.sheet::backdrop {
+	background: transparent;
+}
+
+.sheet__paper {
+	position: relative;
+	box-sizing: border-box;
+	width: var(--sheet-width);
+	margin-inline: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding: 8px 14px 20px;
+	background: var(--paper);
+	transition: transform var(--sheet-duration) var(--sheet-ease);
+}
+
+.sheet__paper:focus {
+	outline: none;
+}
+
+/* The usual grey falls below AA contrast on the textured paper. */
+.sheet--paper .sheet__paper {
+	--muted: var(--sheet-muted);
+	background-color: var(--paper-offwhite);
+	background-image: var(--paper-grain);
+	background-size: 256px 256px;
+}
+
+/* Below the fold the paper must not add overflow: focus would scroll to it. */
+.sheet[data-state='enter'] {
+	overflow-y: clip;
+	background-color: transparent;
+	transition: none;
+}
+
+.sheet[data-state='enter'] .sheet__paper {
+	transform: translateY(100vh);
+	transition: none;
+}
+
+.sheet[data-state='leave'] {
+	background-color: transparent;
+	transition-duration: var(--sheet-leave-duration);
+	transition-timing-function: var(--sheet-scrim-leave-ease);
+}
+
+.sheet[data-state='leave'] .sheet__paper {
+	transform: translateY(100vh);
+	transition-duration: var(--sheet-leave-duration);
+	transition-timing-function: var(--sheet-leave-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sheet[data-state='enter'] .sheet__paper,
+	.sheet[data-state='leave'] .sheet__paper {
+		transform: none;
+	}
+}
+
+.sheet__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	min-height: 44px;
+	font-size: 14px;
+	line-height: 44px;
+	letter-spacing: var(--track-text);
+}
+
+.sheet__label {
+	min-width: 0;
+	color: var(--muted);
+	white-space: pre;
+}
+
+.sheet__close,
+.sheet__back,
+.sheet__next {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	min-width: 44px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--ink);
+	font: inherit;
+	letter-spacing: inherit;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.sheet__close {
+	justify-content: flex-end;
+}
+
+.sheet__body {
+	min-width: 0;
+}
+
+.sheet__divider {
+	display: none;
+	height: 1px;
+	margin: 0;
+	border: 0;
+	background: var(--sheet-rule);
+}
+
+.sheet__pagination {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	min-height: 44px;
+	font-size: 20px;
+	line-height: 44px;
+	letter-spacing: var(--track-text);
+}
+
+.sheet__next {
+	justify-content: flex-end;
+	letter-spacing: var(--track-ui);
+}
+
+@media (hover: hover) {
+	.sheet__close,
+	.sheet__back,
+	.sheet__next {
+		transition: color var(--link-duration) var(--ease-out);
+	}
+
+	.sheet__close:hover,
+	.sheet__back:hover,
+	.sheet__next:hover {
+		color: var(--muted);
+	}
+}
+
+@media (min-width: 768px) {
+	.sheet {
+		--sheet-gap: calc(24px + 8 * (100vw - 768px) / 256);
+	}
+
+	.sheet__paper {
+		gap: 28px;
+		padding: 12px calc(24px + 8 * (100vw - 768px) / 256) 24px;
+	}
+
+	.sheet__header {
+		min-height: 48px;
+		font-size: 16px;
+		line-height: 48px;
+	}
+
+	.sheet__close,
+	.sheet__back,
+	.sheet__next {
+		min-height: 48px;
+	}
+
+	.sheet__pagination {
+		min-height: 48px;
+		font-size: 23px;
+		line-height: 48px;
+	}
+}
+
+@media (min-width: 1024px) {
+	.sheet {
+		--sheet-gap: calc(32px + 16 * (100vw - 1024px) / 256);
+	}
+
+	.sheet__paper {
+		padding-inline: 32px;
+	}
+}
+
+@media (min-width: 1280px) {
+	.sheet {
+		--sheet-width: calc(1184px + 296 * (100vw - 1280px) / 640);
+		--sheet-gap: calc(48px + 16 * (100vw - 1280px) / 640);
+	}
+
+	.sheet__paper {
+		gap: 0;
+		padding: 0 0 calc(68 * var(--u));
+	}
+
+	.sheet__header {
+		min-height: 0;
+		padding: calc(60 * var(--u)) calc(61.667 * var(--u)) 0;
+		font-size: calc(19 * var(--u));
+		line-height: calc(28 * var(--u));
+		align-items: flex-start;
+	}
+
+	.sheet__close {
+		min-height: max(44px, calc(30 * var(--u)));
+		margin-block: calc((30 * var(--u) - max(44px, 30 * var(--u))) / 2);
+		align-items: center;
+		font-size: calc(20 * var(--u));
+		line-height: calc(30 * var(--u));
+	}
+
+	.sheet__body {
+		padding-top: calc(100 * var(--u));
+	}
+
+	.sheet[data-layout='split'] .sheet__header {
+		position: absolute;
+		top: 0;
+		left: calc(772 * var(--u));
+		right: 0;
+		z-index: 1;
+		padding: calc(60 * var(--u)) calc(64 * var(--u)) 0 0;
+	}
+
+	.sheet[data-layout='split'] .sheet__body {
+		padding-top: 0;
+	}
+
+	.sheet__divider {
+		display: block;
+		margin-inline: calc(61.667 * var(--u));
+	}
+
+	.sheet__pagination {
+		align-items: flex-start;
+		min-height: 0;
+		padding: calc(52 * var(--u)) calc(61.667 * var(--u)) 0;
+		font-size: calc(21 * var(--u));
+		line-height: calc(32 * var(--u));
+	}
+
+	.sheet__back {
+		min-height: 44px;
+		margin-top: calc(8 * var(--u) + (32 * var(--u) - 44px) / 2);
+		margin-bottom: calc((32 * var(--u) - 44px) / 2);
+	}
+
+	.sheet__next {
+		min-height: 44px;
+		margin-block: calc((44 * var(--u) - 44px) / 2);
+		font-size: calc(32 * var(--u));
+		line-height: calc(44 * var(--u));
+	}
+}
+
+@media (min-width: 1920px) {
+	.sheet {
+		--sheet-width: 1480px;
+		--sheet-gap: 64px;
+	}
+}

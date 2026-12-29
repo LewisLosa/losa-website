@@ -1,0 +1,64 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { collectionText, formatCount } from '../../../data/collections';
+import { essaysIn } from '../../../lib/content';
+import { langOf, langPaths, localize } from '../../../lib/i18n';
+import '../../../styles/writing.css';
+
+export const getStaticPaths = langPaths;
+
+const lang = langOf(Astro.url.pathname);
+const { writingIntro, writingTitle } = collectionText[lang];
+const essays = await essaysIn(lang);
+const yearOf = (date: string) => date.slice(0, 4);
+---
+
+<Layout title={writingTitle} description={writingIntro.join(' ')}>
+	<div class="writing page">
+		<h1 class="writing__heading" data-menu-heading>
+			<span class="writing__title" data-intro-title>
+				{writingTitle}
+			</span>
+			<span class="writing__count" aria-hidden="true">
+				<span class="roll-block" data-menu-roll>
+					{formatCount(essays.length)}
+				</span>
+			</span>
+		</h1>
+		<p class="writing__intro" data-menu-roll>
+			{writingIntro.map((line) => (
+				<span class="writing__intro-line">{line}</span>
+			))}
+		</p>
+		<ul class="writing__list" role="list">
+			{essays.map((essay, i) => {
+				const year = yearOf(essay.data.date);
+				const firstOfYear = i === 0 || yearOf(essays[i - 1].data.date) !== year;
+				return (
+					<li>
+						<a class="essay-row" href={localize(lang, `/writing/${essay.id}/`)}>
+							<span
+								class={firstOfYear ? 'essay-row__year' : 'essay-row__year visually-hidden'}
+								data-morph={firstOfYear ? 'year' : undefined}
+							>
+								<time datetime={year}>{year}</time>
+							</span>
+							{!firstOfYear && <span class="essay-row__year" aria-hidden="true" />}
+							<span class="essay-row__main">
+								<span class="essay-row__title" data-morph="title">
+									{essay.data.title}
+								</span>
+								<span class="essay-row__category" data-morph="type">
+									{essay.data.category}
+								</span>
+							</span>
+							<span class="essay-row__arrow" aria-hidden="true">
+								↗
+							</span>
+						</a>
+					</li>
+				);
+			})}
+		</ul>
+	</div>
+</Layout>

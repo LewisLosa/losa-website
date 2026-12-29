@@ -1,0 +1,27 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import NotFoundMark from './NotFoundMark.astro';
+import { notFound } from '../../data/notFound';
+import { langOf, localize } from '../../lib/i18n';
+import '../../styles/notfound.css';
+
+const lang = langOf(Astro.url.pathname);
+const { title, text, backHome } = notFound[lang];
+---
+
+<Layout title={title} description={text} closing="compact" noindex>
+	<section class="notfound page" aria-labelledby="notfound-title">
+		<NotFoundMark />
+		<div class="notfound__recovery">
+			<div class="notfound__message">
+				<h1 class="notfound__title" id="notfound-title" data-intro-title>
+					{title}
+				</h1>
+				<p class="notfound__text">{text}</p>
+			</div>
+			<a class="notfound__home touch" href={localize(lang, '/')}>
+				{backHome}
+			</a>
+		</div>
+	</section>
+</Layout>

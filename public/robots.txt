@@ -1,0 +1,5 @@
+# Crawling is allowed, including for AI assistants and training.
+User-agent: *
+Allow: /
+
+Sitemap: https://losa.dev/sitemap-index.xml

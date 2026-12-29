@@ -1,0 +1,700 @@
+/* Global, because the same HTML is fetched into sheets. Sizes follow the part's own box, not the viewport. */
+
+.service-map {
+	display: block;
+	container: service-map / inline-size;
+	width: 100%;
+}
+
+.service-map__canvas {
+	position: relative;
+	aspect-ratio: 348 / 518;
+	overflow: hidden;
+	background: var(--panel);
+	color: var(--panel-text);
+}
+
+.service-map__mark {
+	position: absolute;
+	top: 9.195cqi;
+	right: calc(100% - 68.391cqi);
+	margin: 0;
+	font-family: var(--font-mark);
+	font-variation-settings: 'opsz' 41; /* Safari does not set it by itself */
+	font-size: 11.794cqi;
+	line-height: 8.845cqi;
+	letter-spacing: -0.004em;
+	text-align: right;
+	white-space: nowrap;
+}
+
+.service-map__primary,
+.service-map__secondary {
+	display: block;
+}
+
+.service-map__primary {
+	font-weight: 700;
+}
+
+.service-map__secondary {
+	font-weight: 300;
+}
+
+.service-map__dot {
+	color: oklch(62.8% 0.258 29.2);
+}
+
+.service-map__hardware {
+	position: absolute;
+	top: 135.632cqi;
+	left: 19.54cqi;
+	margin: 0;
+	font-size: 4.023cqi;
+	line-height: 5.747cqi;
+	white-space: nowrap;
+}
+
+/* Every orbit size is a share of its own width (cqi). */
+.service-map__orbit {
+	--label: 3.448cqi;
+	--system: 3.448cqi;
+	--tag: 4.01cqi;
+	--point: 2.506cqi;
+	--above: -4.454cqi;
+	--below: 3.885cqi;
+	position: absolute;
+	top: 31.322cqi;
+	left: 0;
+	width: 100%;
+	aspect-ratio: 1035.25 / 1037.84;
+	container: orbit / inline-size;
+}
+
+.service-map__rings {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	fill: none;
+	stroke: oklch(45.3% 0 0);
+	stroke-width: 1px;
+	vector-effect: non-scaling-stroke;
+}
+
+.service-map__rings circle {
+	vector-effect: non-scaling-stroke;
+}
+
+.service-map__host {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	display: grid;
+	place-items: center;
+	width: 13.785cqi;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--panel-text);
+	color: var(--panel);
+	font-size: var(--system);
+	font-weight: 500;
+	line-height: 1.25;
+	white-space: nowrap;
+	transform: translate(-50%, -50%);
+}
+
+/* The arm turns and the satellite counter-turns, so the label stays upright. */
+.service-map__arm,
+.service-map__spin,
+.service-map__satellite {
+	position: absolute;
+	width: 0;
+	height: 0;
+}
+
+.service-map__arm {
+	top: 50%;
+	left: 50%;
+	transform: rotate(var(--a));
+}
+
+.service-map__spin {
+	animation: service-map-spin var(--period, 36s) linear infinite;
+}
+
+.service-map__satellite {
+	left: calc(var(--r) * 1cqi);
+	animation: service-map-upright var(--period, 36s) linear infinite;
+}
+
+.service-map__spin,
+.service-map__satellite {
+	animation-play-state: var(--orbit-state, running);
+}
+
+.service-map[data-offscreen] {
+	--orbit-state: paused;
+}
+
+@keyframes service-map-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes service-map-upright {
+	from {
+		transform: rotate(calc(-1 * var(--a)));
+	}
+	to {
+		transform: rotate(calc(-1 * var(--a) - 360deg));
+	}
+}
+
+.service-map__upright {
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+
+.service-map__satellite {
+	transform: rotate(calc(-1 * var(--a)));
+}
+
+.service-map__point {
+	position: absolute;
+	top: calc(var(--point) / -2);
+	left: calc(var(--point) / -2);
+	width: var(--point);
+	height: var(--point);
+	border-radius: 50%;
+	background: oklch(63.9% 0.247 29.3);
+}
+
+.service-map__label {
+	position: absolute;
+	left: 0;
+	height: var(--tag);
+	padding-inline: 0.13em;
+	background: var(--panel);
+	color: var(--panel-text);
+	font-size: var(--label);
+	line-height: var(--tag);
+	white-space: nowrap;
+	transform: translate(-50%, -50%);
+}
+
+.service-map__upright--above .service-map__label {
+	top: var(--above);
+}
+
+.service-map__upright--below .service-map__label {
+	top: var(--below);
+}
+
+@media (min-width: 768px) {
+	.service-map__canvas {
+		aspect-ratio: 1760 / 1043.027;
+	}
+
+	.service-map__mark {
+		font-variation-settings: 'opsz' 96;
+		top: 19.165cqi;
+		right: calc(100% - 37.153cqi);
+		font-size: 11.794cqi;
+		line-height: 8.845cqi;
+	}
+
+	.service-map__hardware {
+		top: 53.523cqi;
+		left: 3.523cqi;
+		font-size: 1.695cqi;
+		line-height: 2.034cqi;
+	}
+
+	.service-map__orbit {
+		--label: 2.632cqi;
+		--system: 2.757cqi;
+		--above: -4.65cqi;
+		--below: 3.69cqi;
+		top: 50%;
+		left: 41.179cqi;
+		width: 58.821cqi;
+		transform: translateY(-50%);
+	}
+}
+
+/* In essays the map is flatter, so the rings become ellipses. */
+@media (min-width: 768px) and (max-width: 1279.98px) {
+	figure[data-embed='service-map'] .service-map__canvas {
+		aspect-ratio: 720 / 412.261;
+	}
+
+	figure[data-embed='service-map'] .service-map__mark {
+		top: 18.517cqi;
+		right: calc(100% - 37.19cqi);
+		font-size: 11.395cqi;
+		line-height: 8.546cqi;
+	}
+
+	figure[data-embed='service-map'] .service-map__hardware {
+		top: 51.704cqi;
+		left: 3.54cqi;
+		font-size: 1.638cqi;
+		line-height: 1.966cqi;
+	}
+
+	figure[data-embed='service-map'] .service-map__orbit {
+		top: 0;
+		left: 41.204cqi;
+		width: calc(58.821cqi * 0.96617);
+		transform: none;
+	}
+
+	figure[data-embed='service-map'] .service-map__rings {
+		transform: scaleX(calc(1 / 0.96617));
+		transform-origin: 0 50%;
+	}
+
+	figure[data-embed='service-map'] .service-map__host {
+		left: calc(50% / 0.96617);
+		width: calc(13.785cqi / 0.96617);
+		height: 13.785cqi;
+		aspect-ratio: auto;
+	}
+
+	figure[data-embed='service-map'] .service-map__upright--above .service-map__label {
+		top: var(--below);
+	}
+}
+
+/* The global rule would end the turn at once; the real period keeps it paused at 0 s. */
+@media (prefers-reduced-motion: reduce) {
+	.service-map {
+		--orbit-state: paused;
+	}
+
+	.service-map__spin,
+	.service-map__satellite {
+		animation-duration: var(--period, 36s) !important;
+		animation-iteration-count: infinite !important;
+	}
+}
+
+.service-explorer {
+	display: block;
+	container: service-explorer / inline-size;
+	width: 100%;
+}
+
+.service-explorer__layout {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.service-explorer__tabs[hidden] {
+	display: none;
+}
+
+.service-explorer__tabs {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.service-explorer__tab {
+	display: flex;
+	align-items: center;
+	min-width: 44px;
+	min-height: 48px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--muted);
+	font: inherit;
+	font-size: 15px;
+	line-height: 48px;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.service-explorer__tab:hover,
+.service-explorer__tab[aria-selected='true'] {
+	color: var(--ink);
+}
+
+.service-explorer__tab[aria-selected='true'] .service-explorer__name {
+	text-decoration: underline;
+	text-decoration-thickness: from-font;
+	text-underline-position: from-font;
+}
+
+.service-explorer__marker {
+	display: none;
+}
+
+.service-explorer__module {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 20px;
+	background: var(--panel);
+	color: var(--panel-text);
+}
+
+.service-explorer__repo {
+	margin: 0;
+	color: oklch(78.6% 0 0);
+	font-size: 14px;
+	line-height: 20px;
+}
+
+.service-explorer__paths {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding: 0 0 16px;
+	border-bottom: 1px solid oklch(35.6% 0 0);
+	list-style: none;
+	font-family: var(--font-mono);
+	font-size: 13px;
+	line-height: 21px;
+	color: oklch(73.16% 0 0);
+	white-space: nowrap;
+}
+
+.service-explorer__path {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.service-explorer__path[aria-current] {
+	color: var(--panel-text);
+	text-decoration: underline;
+	text-decoration-thickness: from-font;
+	text-underline-position: from-font;
+}
+
+.service-explorer__panels {
+	display: grid;
+	gap: 24px;
+}
+
+.service-explorer__panel {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.service-explorer__panel[hidden] {
+	display: none;
+}
+
+.service-explorer__panel:focus-visible,
+.service-explorer__module :focus-visible {
+	outline-color: var(--panel-text);
+}
+
+/* Without JS each panel names its service; with tabs the tab does. */
+.service-explorer__service {
+	margin: 0;
+	color: oklch(78.6% 0 0);
+	font-size: 14px;
+	line-height: 20px;
+}
+
+.service-explorer[data-ready] .service-explorer__service {
+	display: none;
+}
+
+.service-explorer__title {
+	margin: 0;
+	font-size: 24px;
+	font-weight: 400;
+	line-height: 30px;
+}
+
+.service-explorer__text {
+	margin: 0;
+	color: oklch(91.6% 0 0);
+	font-size: 16px;
+	line-height: 24px;
+}
+
+@container service-explorer (min-width: 1100px) {
+	.service-explorer__layout {
+		--u: calc(100cqi / 1356.66);
+		display: grid;
+		grid-template-columns: 32.42% 1fr;
+		column-gap: 1.37%;
+		align-items: start;
+	}
+
+	.service-explorer:not([data-ready]) .service-explorer__module {
+		grid-column: 1 / -1;
+	}
+
+	.service-explorer__tabs {
+		flex-direction: column;
+		justify-content: flex-start;
+		gap: 0;
+	}
+
+	.service-explorer__tab {
+		position: relative;
+		justify-content: space-between;
+		height: calc(98 * var(--u));
+		padding: 0 calc(10 * var(--u)) 0 0;
+		color: var(--muted);
+		font-size: calc(36 * var(--u));
+		line-height: calc(43.2 * var(--u));
+		letter-spacing: var(--track-display);
+	}
+
+	.service-explorer__tab + .service-explorer__tab {
+		border-top: 1px solid var(--rule);
+	}
+
+	.service-explorer__tab[aria-selected='true'] .service-explorer__name {
+		text-decoration: none;
+	}
+
+	.service-explorer__marker {
+		display: block;
+		width: calc(14 * var(--u));
+		height: calc(14 * var(--u));
+		border-radius: 50%;
+		background: var(--rule);
+	}
+
+	.service-explorer__tab[aria-selected='true'] .service-explorer__marker {
+		background: oklch(64.6% 0.24 28.9);
+	}
+
+	.service-explorer__module {
+		display: block;
+		min-height: calc(574 * var(--u));
+		padding: calc(35 * var(--u)) 0 calc(40 * var(--u));
+		background: var(--panel);
+	}
+
+	.service-explorer__repo {
+		padding-inline: calc(40 * var(--u));
+		color: oklch(75% 0 0);
+		font-family: var(--font-mono);
+		font-size: calc(18 * var(--u));
+		line-height: calc(21.6 * var(--u));
+	}
+
+	.service-explorer__paths {
+		gap: 0;
+		margin: calc(41.4 * var(--u)) 0 0;
+		padding: 0 0 calc(47 * var(--u));
+		border: 0;
+		font-size: calc(22 * var(--u));
+		line-height: calc(39 * var(--u));
+		color: oklch(67.3% 0 0);
+	}
+
+	.service-explorer__path {
+		padding-inline: calc(40 * var(--u));
+	}
+
+	.service-explorer__path[aria-current] {
+		background: oklch(27.3% 0 0);
+		box-shadow: inset 4px 0 0 oklch(64.6% 0.24 28.9);
+		text-decoration: none;
+	}
+
+	.service-explorer__panels {
+		margin-inline: calc(40 * var(--u));
+		padding-top: calc(41 * var(--u));
+		border-top: 1px solid oklch(38% 0 0);
+	}
+
+	.service-explorer__panel {
+		gap: calc(29.8 * var(--u));
+	}
+
+	.service-explorer__title {
+		font-size: calc(46 * var(--u));
+		line-height: calc(55.2 * var(--u));
+		letter-spacing: var(--track-display);
+	}
+
+	.service-explorer__text {
+		max-width: 54ch;
+		color: oklch(90.4% 0 0);
+		font-size: calc(24 * var(--u));
+		line-height: calc(31.68 * var(--u));
+	}
+}
+
+.replay-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--replay-gap, 28px);
+	padding-top: var(--replay-pt, 50px);
+}
+
+/* The image carries the corners, so nothing clips the hit area. */
+.replay-actions__trigger {
+	position: relative;
+	display: block;
+	flex: none;
+	width: var(--trigger-w, 213px);
+	height: var(--trigger-h, 62px);
+	border-radius: calc(var(--trigger-h, 62px) / 2);
+}
+
+.replay-actions__image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: inherit;
+}
+
+.replay-actions__play {
+	position: relative;
+	color: var(--ink);
+	font-size: var(--play-size, 28.541px);
+	line-height: var(--play-lh, 35.027px);
+	letter-spacing: var(--track-text);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.replay-actions__play:hover {
+	text-decoration: underline;
+	text-decoration-thickness: from-font;
+}
+
+.replay-figure {
+	display: block;
+	cursor: pointer;
+}
+
+.overlay-action {
+	display: contents;
+}
+
+.overlay-action__link {
+	position: relative;
+	color: var(--muted);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+a.overlay-action__link:hover {
+	color: var(--ink);
+}
+
+.overlay-host {
+	display: block;
+}
+
+html:has(dialog.overlay[open]) {
+	overflow: hidden;
+}
+
+.overlay {
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: oklch(18.6% 0.009 264);
+	color: var(--panel-text);
+	container: overlay / size;
+	overscroll-behavior: contain;
+}
+
+.overlay::backdrop {
+	background: oklch(18.6% 0.009 264);
+}
+
+.overlay:focus-visible,
+.overlay :focus-visible {
+	outline-color: var(--panel-text);
+}
+
+.overlay__stage {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	height: 100%;
+}
+
+.overlay__media {
+	--max-w: 1370px;
+	--side: max(12px, min(24px + (100cqw - 768px) * 0.1875, 120px + (100cqw - 1280px) * 0.13125));
+	position: relative;
+	width: min(var(--max-w), 100cqw - 2 * var(--side), (100cqh - 96px) * var(--ratio));
+	aspect-ratio: var(--ratio);
+}
+
+.overlay__media--replay {
+	--max-w: 1512px;
+}
+
+.overlay__media--replay .overlay__still,
+.overlay__media--replay .overlay__video {
+	border-radius: 8px;
+	box-shadow: 0 10px 24px 0 rgb(15 36 26 / 0.08);
+}
+
+.overlay__still {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.overlay__video {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.overlay__media[data-playing] .overlay__video {
+	opacity: 1;
+}
+
+.overlay__close {
+	position: absolute;
+	top: max(21px - (100cqw - 390px) * 0.010582, 17px + (100cqw - 768px) * 0.015625, 25px + (100cqw - 1280px) * 0.025);
+	right: max(min(10px + (100cqw - 390px) * 0.018519, 17px), 17px + (100cqw - 1280px) * 0.109375);
+	min-width: 44px;
+	min-height: 44px;
+	padding: 7px;
+	border: 0;
+	background: none;
+	color: var(--panel-text);
+	font: inherit;
+	font-size: 20px;
+	line-height: 30px;
+	letter-spacing: var(--track-text);
+	cursor: pointer;
+}
+
+.overlay__close:hover {
+	text-decoration: underline;
+	text-decoration-thickness: from-font;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.overlay__video {
+		display: none;
+	}
+}

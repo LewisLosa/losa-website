@@ -1,0 +1,43 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type Flow = Extract<CollectionEntry<'projects'>['data']['blocks'][number], { type: 'flow' }>;
+
+interface Props {
+	block: Flow;
+	headingLevel: 'h2' | 'h3';
+}
+
+const { block, headingLevel: Heading } = Astro.props;
+---
+
+<section class="project-story">
+	<Heading class="project-story__label">{block.label}</Heading>
+	<div class="project-story__text">
+		<p class="project-story__lead">
+			{block.lead.map((line) => (
+				<span>{line}</span>
+			))}
+		</p>
+		{block.paragraphs.map((text) => (
+			<p class="project-story__para">{text}</p>
+		))}
+		<div class="project-flow">
+			<ol class="project-flow__list" role="list">
+				{block.steps.map((step, index) => (
+					<>
+						{index > 0 && (
+							<li class="project-flow__arrow" aria-hidden="true">
+								→
+							</li>
+						)}
+						<li class="project-flow__step">
+							<span class="project-flow__title">{step.title}</span>
+							<span class="project-flow__caption">{step.caption}</span>
+						</li>
+					</>
+				))}
+			</ol>
+		</div>
+	</div>
+</section>

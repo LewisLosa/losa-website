@@ -1,0 +1,63 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+import ProjectDetail from '../../../components/project/ProjectDetail.astro';
+import { collectionText } from '../../../data/collections';
+import { ui } from '../../../data/ui';
+import { projectsIn } from '../../../lib/content';
+import { langOf, langParam, langs, localize } from '../../../lib/i18n';
+import { ogImageFor } from '../../../lib/og';
+import { projectSchema } from '../../../lib/schema';
+
+export async function getStaticPaths() {
+	const all = await Promise.all(
+		langs.map(async (lang) => {
+			const pages = (await projectsIn(lang))
+				.filter((entry) => entry.data.hasPage)
+				.sort((a, b) => (a.data.homeOrder ?? a.data.archiveOrder) - (b.data.homeOrder ?? b.data.archiveOrder));
+			return pages.map((project, index) => ({
+				params: { lang: langParam(lang), slug: project.id },
+				props: { project, next: pages[(index + 1) % pages.length] },
+			}));
+		}),
+	);
+	return all.flat();
+}
+
+interface Props {
+	project: CollectionEntry<'projects'>;
+	next: CollectionEntry<'projects'>;
+}
+
+const { project, next } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const { projectPage } = collectionText[lang];
+const base = localize(lang, '/projects/');
+const description = project.data.summary.join(' ');
+const ogImage = ogImageFor(lang, project.id);
+---
+
+<Layout
+	title={project.data.title}
+	description={description}
+	ogImage={ogImage}
+	ogImageAlt={project.data.coverAlt}
+	closing="next"
+	schema={projectSchema(lang, project, description, ogImage)}
+	markdown
+>
+	<div class="page project-page">
+		<ProjectDetail project={project} context="page" />
+	</div>
+	<Fragment slot="next">
+		<nav class="project-next" aria-label={ui[lang].projectNav}>
+			<a class="project-next__next touch" href={`${base}${next.id}/`}>
+				{projectPage.next}
+				<span class="visually-hidden">: {next.data.title}</span>
+			</a>
+			<a class="project-next__all touch" href={base}>
+				{projectPage.all}
+			</a>
+		</nav>
+	</Fragment>
+</Layout>

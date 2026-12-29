@@ -1,0 +1,121 @@
+/* Every length is a multiple of --u, so the controls scale with the sheet. */
+
+.sheet.cv-sheet {
+	--sheet-width: min(1050px, 100vw - 2 * var(--sheet-gap));
+}
+
+.sheet.cv-sheet .sheet__paper {
+	gap: 0;
+	padding: 0;
+}
+
+.sheet.cv-sheet .sheet__body {
+	padding-top: 0;
+}
+
+.cv {
+	container: cv / inline-size;
+	display: block;
+	background: var(--paper);
+	color: var(--ink);
+}
+
+.cv__controls {
+	--u: calc(100cqi / 1050);
+	position: relative;
+	height: calc(88 * var(--u));
+	padding: calc(29 * var(--u)) 0 0 calc(40 * var(--u));
+}
+
+.cv__controls::after {
+	content: '';
+	position: absolute;
+	left: calc(40 * var(--u));
+	right: calc(40 * var(--u));
+	bottom: 0;
+	height: 1px;
+	background: var(--rule);
+}
+
+.cv__title {
+	color: var(--muted);
+	font-size: calc(20 * var(--u));
+	line-height: calc(30 * var(--u));
+	font-weight: 400;
+	letter-spacing: 0;
+	white-space: nowrap;
+}
+
+.cv__actions {
+	position: absolute;
+	left: calc(785.5 * var(--u));
+	top: calc(16 * var(--u));
+	display: flex;
+	gap: calc(37.5 * var(--u));
+}
+
+.cv__action {
+	position: relative;
+	display: block;
+	padding-block: calc(13 * var(--u));
+	font-size: calc(21 * var(--u));
+	line-height: calc(30 * var(--u));
+	letter-spacing: 0;
+	white-space: nowrap;
+	transition: color var(--link-duration) var(--ease-out);
+}
+
+@media (hover: hover) {
+	.cv__action:hover {
+		color: var(--muted);
+	}
+}
+
+.cv__page {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1050 / 1486;
+	object-fit: contain;
+	background: var(--paper);
+}
+
+@container cv (max-width: 719.98px) {
+	.cv__controls {
+		--u: calc(100cqi / 366);
+		height: calc(60 * var(--u));
+		padding: 0;
+	}
+
+	.cv__controls::after {
+		left: calc(14 * var(--u));
+		right: calc(14 * var(--u));
+	}
+
+	.cv__title {
+		position: absolute;
+		left: calc(14 * var(--u));
+		top: calc(19.89 * var(--u));
+		margin: 0;
+		/* Capped, or the mobile size would outgrow the desktop one just below 720 px. */
+		font-size: min(calc(13 * var(--u)), calc(20 * 720px / 1050));
+		line-height: min(calc(20 * var(--u)), calc(30 * 720px / 1050));
+	}
+
+	.cv__actions {
+		left: auto;
+		right: calc(15.3 * var(--u));
+		top: calc(10.97 * var(--u));
+		gap: calc(25.714 * var(--u));
+	}
+
+	.cv__action {
+		padding-block: calc(8.914 * var(--u));
+		font-size: calc(14.4 * var(--u));
+		line-height: calc(20.571 * var(--u));
+	}
+
+	.cv__page {
+		aspect-ratio: 366 / 517.977;
+	}
+}

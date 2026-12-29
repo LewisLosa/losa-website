@@ -1,0 +1,165 @@
+/* Layout and type sizes. Exact at 390, 768, 1024, 1280 and 1920 px, linear between. */
+@media (max-width: 389.98px) {
+	:root {
+		--margin: calc(16px + 5 * (100vw - 320px) / 70);
+		--hero-size: calc(48px + 11 * (100vw - 320px) / 70);
+		--hero-lh: calc(54px + 12 * (100vw - 320px) / 70);
+		--intro-size: 20px;
+		--intro-lh: 27px;
+		--principle-size: calc(32px + 4 * (100vw - 320px) / 70);
+		--principle-lh: calc(37px + 4 * (100vw - 320px) / 70);
+		--principle-text-size: 19px;
+		--principle-text-lh: 29px;
+		--contact-size: calc(42px + 8 * (100vw - 320px) / 70);
+		--contact-lh: calc(48px + 10 * (100vw - 320px) / 70);
+		--space-projects: 88px;
+		--space-approach: 104px;
+		--space-closing: 96px;
+		--principles-gap: 72px;
+		--motion-w: calc(288px + 60 * (100vw - 320px) / 70);
+		--principle-col: calc(288px + 60 * (100vw - 320px) / 70);
+		--hero-gap: 22px;
+		--hero-shift: 0px;
+		--intro-shift: 0px;
+		--approach-gap: 32px;
+		--closing-gap: 64px;
+		--closing-next-top: 96px;
+		--closing-next-gap: 44px;
+		--closing-compact-top: 96px;
+		--motion-stroke: calc(0.5486px + 0.1143 * (100vw - 320px) / 70);
+	}
+}
+@media (min-width: 390px) and (max-width: 767.98px) {
+	:root {
+		--margin: calc(21px + 3 * (100vw - 390px) / 378);
+		--hero-size: calc(59px + 33 * (100vw - 390px) / 378);
+		--hero-lh: calc(66px + 34 * (100vw - 390px) / 378);
+		--intro-size: calc(20px + 4 * (100vw - 390px) / 378);
+		--intro-lh: calc(27px + 5 * (100vw - 390px) / 378);
+		--principle-size: calc(36px + 6 * (100vw - 390px) / 378);
+		--principle-lh: calc(41px + 9 * (100vw - 390px) / 378);
+		--principle-text-size: calc(19px + 1 * (100vw - 390px) / 378);
+		--principle-text-lh: calc(29px + -1 * (100vw - 390px) / 378);
+		--contact-size: calc(50px + 16 * (100vw - 390px) / 378);
+		--contact-lh: calc(58px + 18 * (100vw - 390px) / 378);
+		--space-projects: 88px;
+		--space-approach: calc(104px + -16 * (100vw - 390px) / 378);
+		--space-closing: calc(96px + 16 * (100vw - 390px) / 378);
+		--principles-gap: calc(72px + -16 * (100vw - 390px) / 378);
+		--motion-w: 348px;
+		--principle-col: calc(348px + -22 * (100vw - 390px) / 378);
+		--hero-gap: calc(22px + 2 * (100vw - 390px) / 378);
+		--hero-shift: calc(0px + -9 * (100vw - 390px) / 378);
+		--intro-shift: calc(0px + -2 * (100vw - 390px) / 378);
+		--approach-gap: calc(32px + 48 * (100vw - 390px) / 378);
+		--closing-gap: calc(64px + 16 * (100vw - 390px) / 378);
+		--closing-next-top: calc(96px + 16 * (100vw - 390px) / 378);
+		--closing-next-gap: calc(44px + 20 * (100vw - 390px) / 378);
+		--closing-compact-top: calc(96px + -8 * (100vw - 390px) / 378);
+		--motion-stroke: 0.6629px;
+	}
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+	:root {
+		--margin: calc(24px + 8 * (100vw - 768px) / 256);
+		--hero-size: calc(92px + 16 * (100vw - 768px) / 256);
+		--hero-lh: calc(100px + 16 * (100vw - 768px) / 256);
+		--intro-size: calc(24px + 4 * (100vw - 768px) / 256);
+		--intro-lh: calc(32px + 4 * (100vw - 768px) / 256);
+		--principle-size: calc(42px + 10 * (100vw - 768px) / 256);
+		--principle-lh: calc(50px + 10 * (100vw - 768px) / 256);
+		--principle-text-size: calc(20px + 2 * (100vw - 768px) / 256);
+		--principle-text-lh: calc(28px + 2 * (100vw - 768px) / 256);
+		--contact-size: calc(66px + 14 * (100vw - 768px) / 256);
+		--contact-lh: calc(76px + 16 * (100vw - 768px) / 256);
+		--space-projects: calc(88px + 24 * (100vw - 768px) / 256);
+		--space-approach: calc(88px + 24 * (100vw - 768px) / 256);
+		--space-closing: calc(112px + 16 * (100vw - 768px) / 256);
+		--principles-gap: 56px;
+		--motion-w: calc(348px + 120 * (100vw - 768px) / 256);
+		--principle-col: calc(326px + 78 * (100vw - 768px) / 256);
+		--hero-gap: 24px;
+		--hero-shift: -9px;
+		--intro-shift: -2px;
+		--approach-gap: 80px;
+		--closing-gap: 80px;
+		--closing-next-top: calc(112px + 16 * (100vw - 768px) / 256);
+		--closing-next-gap: 64px;
+		--closing-compact-top: calc(88px + 24 * (100vw - 768px) / 256);
+		--motion-stroke: calc(0.6629px + 0.2285 * (100vw - 768px) / 256);
+	}
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+	:root {
+		--margin: calc(32px + 16 * (100vw - 1024px) / 256);
+		--hero-size: calc(108px + 16 * (100vw - 1024px) / 256);
+		--hero-lh: calc(116px + 12 * (100vw - 1024px) / 256);
+		--intro-size: calc(28px + 2 * (100vw - 1024px) / 256);
+		--intro-lh: calc(36px + 2 * (100vw - 1024px) / 256);
+		--principle-size: calc(52px + 12 * (100vw - 1024px) / 256);
+		--principle-lh: calc(60px + 10 * (100vw - 1024px) / 256);
+		--principle-text-size: calc(22px + 2 * (100vw - 1024px) / 256);
+		--principle-text-lh: calc(30px + 2 * (100vw - 1024px) / 256);
+		--contact-size: calc(80px + 16 * (100vw - 1024px) / 256);
+		--contact-lh: calc(92px + 16 * (100vw - 1024px) / 256);
+		--space-projects: calc(112px + 32 * (100vw - 1024px) / 256);
+		--space-approach: calc(112px + 32 * (100vw - 1024px) / 256);
+		--space-closing: calc(128px + 16 * (100vw - 1024px) / 256);
+		--principles-gap: calc(56px + -24 * (100vw - 1024px) / 256);
+		--motion-w: calc(468px + 112 * (100vw - 1024px) / 256);
+		--principle-col: calc(404px + 75.33 * (100vw - 1024px) / 256);
+		--hero-gap: 24px;
+		--hero-shift: -9px;
+		--intro-shift: -2px;
+		--approach-gap: 80px;
+		--closing-gap: 80px;
+		--closing-next-top: calc(128px + 52 * (100vw - 1024px) / 256);
+		--closing-next-gap: calc(64px + 20 * (100vw - 1024px) / 256);
+		--closing-compact-top: calc(112px + 8 * (100vw - 1024px) / 256);
+		--motion-stroke: calc(0.8914px + 0.2134 * (100vw - 1024px) / 256);
+	}
+}
+@media (min-width: 1280px) {
+	:root {
+		--margin: calc(48px + 32 * (100vw - 1280px) / 640);
+		--hero-size: 124px;
+		--hero-lh: 128px;
+		--intro-size: 30px;
+		--intro-lh: 38px;
+		--principle-size: 64px;
+		--principle-lh: 70px;
+		--principle-text-size: 24px;
+		--principle-text-lh: 32px;
+		--contact-size: 96px;
+		--contact-lh: 108px;
+		--space-projects: calc(144px + 56 * (100vw - 1280px) / 640);
+		--space-approach: calc(144px + 56 * (100vw - 1280px) / 640);
+		--space-closing: calc(144px + 56 * (100vw - 1280px) / 640);
+		--principles-gap: 32px;
+		--motion-w: calc(580px + 260 * (100vw - 1280px) / 640);
+		--principle-col: calc(479.33px + 239.67 * (100vw - 1280px) / 640);
+		--motion-shift: calc(10 * (100vw - 1280px) / 640);
+		--hero-gap: 24px;
+		--hero-shift: -9px;
+		--intro-shift: -2px;
+		--approach-gap: 80px;
+		--closing-gap: 80px;
+		--closing-next-top: 180px;
+		--closing-next-gap: 84px;
+		--closing-compact-top: calc(120px + 126 * (100vw - 1280px) / 640);
+		--motion-stroke: calc(1.1048px + 0.4952 * (100vw - 1280px) / 640);
+	}
+}
+@media (min-width: 1920px) {
+	:root {
+		--margin: 80px;
+		--space-projects: 200px;
+		--space-approach: 200px;
+		--space-closing: 200px;
+		--motion-w: 840px;
+		--principle-col: 719px;
+		--motion-shift: 10px;
+		--closing-compact-top: 246px;
+		--motion-stroke: 1.6px;
+	}
+}

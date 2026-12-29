@@ -1,0 +1,32 @@
+---
+interface Props {
+	label?: string;
+	lead?: readonly string[];
+	paragraphs: readonly string[];
+	headingLevel: 'h2' | 'h3';
+}
+
+const { label, lead, paragraphs, headingLevel: Heading } = Astro.props;
+---
+
+<section class="project-split">
+	<div class="project-split__text">
+		{label && <Heading class="project-split__label">{label}</Heading>}
+		<div class="project-split__summary">
+			{lead && (
+				<p class="project-split__lead">
+					{lead.map((line) => (
+						<span>{line}</span>
+					))}
+				</p>
+			)}
+			{paragraphs.map((text) => (
+				<p class="project-split__para">{text}</p>
+			))}
+		</div>
+		<slot name="actions" />
+	</div>
+	<div class="project-split__figure">
+		<slot />
+	</div>
+</section>

@@ -1,0 +1,13 @@
+---
+// Every offset is relative to --nf-w.
+import ApproachMotion from '../ApproachMotion.astro';
+import { digit } from '../../data/notFound';
+---
+
+<div class="notfound-mark" aria-hidden="true">
+	<div class="notfound-mark__motion">
+		<ApproachMotion kind="simplicity" />
+	</div>
+	<span class="notfound-mark__digit notfound-mark__digit--left">{digit}</span>
+	<span class="notfound-mark__digit notfound-mark__digit--right">{digit}</span>
+</div>

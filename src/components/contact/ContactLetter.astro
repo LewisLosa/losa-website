@@ -1,0 +1,183 @@
+---
+import { Image } from 'astro:assets';
+import { brand, contact, emailLink, postmarkImage } from '../../data/contact';
+import { privacy } from '../../data/privacy';
+import { ui } from '../../data/ui';
+import { langOf, localize } from '../../lib/i18n';
+import '../../styles/contact.css';
+
+interface Props {
+	closeHref: string;
+}
+
+const { closeHref } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const {
+	challengePrompt,
+	close,
+	errorKept,
+	fields,
+	noScript,
+	place,
+	reply,
+	salutation,
+	sent,
+	signOff,
+	states,
+	topics,
+	trapLabel,
+} = contact[lang];
+const [message, name, email] = fields;
+---
+
+<contact-letter class="cl" data-state="empty">
+	<div class="cl__paper">
+		<p class="cl__brand">{brand}</p>
+		<a class="cl__email touch" href={emailLink.href}>
+			{emailLink.label}
+		</a>
+		<p class="cl__place">{place}</p>
+		<a class="cl__close touch" href={closeHref} data-sheet-close>
+			{close}
+		</a>
+		<Image class="cl__postmark" src={postmarkImage.src} alt={postmarkImage.alt} />
+		<h1 class="cl__salutation" id="contact-title" data-salutation={salutation} data-reply={reply}>
+			{salutation}
+		</h1>
+
+		<form class="cl__form" method="post" novalidate aria-labelledby="contact-title">
+			<fieldset class="cl__topics">
+				<legend class="cl__legend">{topics.legend}</legend>
+				<ul class="cl__options" role="list">
+					{topics.options.map((option, i) => (
+						<li>
+							<label class="cl__option">
+								{/* English in both languages: a draft keeps its topics when the language changes. */}
+								<input type="checkbox" name="topic" value={contact.en.topics.options[i]} />
+								<span>{option}</span>
+							</label>
+						</li>
+					))}
+				</ul>
+			</fieldset>
+
+			<div class="cl-field cl-field--message" data-field="message">
+				<label class="cl-field__label" for="contact-message">
+					{message.label}
+				</label>
+				<textarea
+					id="contact-message"
+					name="message"
+					rows="4"
+					maxlength="8000"
+					required
+					autocomplete="off"
+					placeholder={message.placeholder}
+					data-required={message.required}
+				></textarea>
+				<span class="cl-field__rule" aria-hidden="true"></span>
+				<p class="cl-field__error" id="contact-message-error" hidden></p>
+			</div>
+
+			<p class="cl__signoff">{signOff}</p>
+
+			<div class="cl-field cl-field--line" data-field="name">
+				<label class="cl-field__label" for="contact-name">
+					{name.label}
+				</label>
+				<input
+					id="contact-name"
+					name="name"
+					type="text"
+					maxlength="120"
+					required
+					autocomplete="name"
+					placeholder={name.placeholder}
+					data-required={name.required}
+				/>
+				<p class="cl-field__error" id="contact-name-error" hidden></p>
+			</div>
+
+			<div class="cl-field cl-field--line" data-field="email">
+				<label class="cl-field__label" for="contact-email">
+					{email.label}
+				</label>
+				<input
+					id="contact-email"
+					name="email"
+					type="email"
+					maxlength="254"
+					inputmode="email"
+					required
+					autocomplete="email"
+					autocapitalize="off"
+					spellcheck="false"
+					placeholder={email.placeholder}
+					data-required={email.required}
+					data-invalid={email.invalid}
+				/>
+				<p class="cl-field__error" id="contact-email-error" hidden></p>
+			</div>
+
+			<div class="visually-hidden" aria-hidden="true">
+				<label for="contact-reference">{trapLabel}</label>
+				<input id="contact-reference" name="reference" type="text" tabindex="-1" autocomplete="off" />
+			</div>
+
+			<div class="cl__send">
+				<button
+					class="cl__action"
+					type="submit"
+					disabled
+					data-label-send={states.empty.action}
+					data-label-retry={states.error.action}
+					data-label-sending={states.sending.status}
+				>
+					{states.empty.action}
+				</button>
+				<p
+					class="cl__status"
+					role="status"
+					data-required={states.required.status}
+					data-invalid={states['invalid-email'].status}
+					data-error={states.error.status}
+					data-error-kept={errorKept}
+					data-challenge={challengePrompt}
+				></p>
+				<div class="cl__challenge"></div>
+				<noscript>
+					<p class="cl__no-script">{noScript}</p>
+				</noscript>
+				<p class="cl__privacy">
+					{privacy[lang].formNote}{' '}
+					<a href={localize(lang, '/privacy/')} target="_blank">
+						{privacy[lang].label} ↗<span class="visually-hidden"> {ui[lang].newTab}</span>
+					</a>
+				</p>
+			</div>
+		</form>
+
+		<section class="cl-sent" aria-labelledby="contact-sent-title" hidden>
+			<p class="cl-sent__title" id="contact-sent-title" tabindex="-1">
+				{states.sent.status}
+			</p>
+			<p class="cl-sent__thanks">{sent.thanks}</p>
+			<p class="cl-sent__email" data-sent-email></p>
+			<p class="cl-sent__signoff">
+				{sent.signOff}
+				<br />
+				{sent.signature}
+			</p>
+			<button class="cl-sent__close touch" type="button" data-sheet-close>
+				{sent.close}
+			</button>
+			<button class="cl-sent__again touch" type="button" data-write-another>
+				{sent.writeAnother}
+			</button>
+		</section>
+	</div>
+</contact-letter>
+
+<script>
+	import './contact-letter';
+</script>

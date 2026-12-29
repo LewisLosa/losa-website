@@ -1,0 +1,24 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import CollectionView from '../../../components/collection/CollectionView.astro';
+import { byHomeOrder, collectionText } from '../../../data/collections';
+import { projectsIn } from '../../../lib/content';
+import { langOf, langPaths, localize } from '../../../lib/i18n';
+
+export const getStaticPaths = langPaths;
+
+const lang = langOf(Astro.url.pathname);
+const { projectsDescription, projectsTitle } = collectionText[lang];
+const base = localize(lang, '/projects/');
+const entries = byHomeOrder(await projectsIn(lang));
+---
+
+<Layout title={projectsTitle} description={projectsDescription}>
+	<CollectionView
+		title={projectsTitle}
+		base={base}
+		entries={entries}
+		hrefs={entries.map((entry) => `${base}${entry.id}/`)}
+		preview
+	/>
+</Layout>

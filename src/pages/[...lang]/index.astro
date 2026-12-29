@@ -1,0 +1,349 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import ApproachMotion from '../../components/ApproachMotion.astro';
+import RichText from '../../components/RichText.astro';
+import ProjectSheet from '../../components/sheet/ProjectSheet.astro';
+import { home, heroName } from '../../data/home';
+import { byHomeOrder } from '../../data/collections';
+import { projectsIn } from '../../lib/content';
+import { langOf, langPaths, localize } from '../../lib/i18n';
+import { homeSchema } from '../../lib/schema';
+
+export const getStaticPaths = langPaths;
+
+const lang = langOf(Astro.url.pathname);
+const { approachLabel, heroIntro, heroIntroText, manifesto, principles, projectsLabel } = home[lang];
+const projects = byHomeOrder(await projectsIn(lang));
+const hrefs = projects.map((project) => localize(lang, `/projects/${project.id}/`));
+
+const principleMeasure = [346, 424, 433];
+---
+
+<Layout description={heroIntroText} schema={await homeSchema(lang)}>
+	<div class="home page">
+		<section class="hero" aria-labelledby="hero-name">
+			<h1 class="hero__name" id="hero-name" data-intro-title data-menu-heading data-menu-roll>
+				{heroName}
+			</h1>
+			<p class="hero__intro" data-menu-roll>
+				<RichText lines={heroIntro} />
+			</p>
+		</section>
+
+		<section class="selected" aria-labelledby="projects-label">
+			<h2 class="visually-hidden" id="projects-label">
+				{projectsLabel}
+			</h2>
+			<ul class="selected__cards" role="list">
+				{projects.map((project, i) => (
+					<li>
+						<ProjectCard
+							href={hrefs[i]}
+							title={project.data.title}
+							year={project.data.year}
+							cover={project.data.cover}
+							coverAlt={project.data.coverAlt}
+							coverPosition={project.data.coverPosition}
+							loading={i === 0 ? 'eager' : 'lazy'}
+						/>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<section class="approach" aria-labelledby="approach-label">
+			<div class="approach__intro">
+				<h2 class="visually-hidden" id="approach-label">
+					{approachLabel}
+				</h2>
+				<p class="approach__manifesto" data-manifesto>
+					{manifesto.map((line) => (
+						<>
+							<span class="manifesto__line">
+								{line.split(' ').map((word) => (
+									<>
+										<span class="manifesto__word">{word}</span>{' '}
+									</>
+								))}
+							</span>{' '}
+						</>
+					))}
+				</p>
+			</div>
+			<div class="approach__track" data-approach-track>
+				<ul class="approach__list" role="list">
+					{principles.map((principle, index) => (
+						<li class="principle" data-step={index === 0 ? 'active' : 'before'}>
+							<div class="principle__motion">
+								<ApproachMotion kind={principle.motion} />
+							</div>
+							<div class="principle__text">
+								<h3 class="principle__title">
+									<span class="principle__line">
+										<span>{principle.title}</span>
+									</span>
+								</h3>
+								<p class="principle__body" style={`--measure: ${principleMeasure[index]}px`} data-approach-body>
+									{principle.text}
+								</p>
+							</div>
+						</li>
+					))}
+				</ul>
+			</div>
+		</section>
+	</div>
+	<ProjectSheet
+		id="home-sheet"
+		collection="Projects"
+		entries={projects}
+		hrefs={hrefs}
+		triggers=".selected a.project-card"
+		closeHref={localize(lang, '/')}
+		warmCover
+	/>
+</Layout>
+
+<script>
+	import '../../lib/approach-stage';
+	import '../../lib/manifesto';
+</script>
+
+<style>
+	/* Keeps at least 120 px of the project covers in the first screen. */
+	.hero {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hero-gap);
+		padding-top: max(
+			20px,
+			min(22svh, 100svh - 84px - var(--hero-lh) - var(--hero-gap) - 2 * var(--intro-lh) - var(--space-projects) - 120px)
+		);
+	}
+
+	.hero__name {
+		margin-inline-start: var(--hero-shift);
+		font-weight: 500;
+		font-size: var(--hero-size);
+		line-height: var(--hero-lh);
+		letter-spacing: var(--track-display);
+		white-space: nowrap;
+	}
+
+	.hero__intro {
+		margin-inline-start: var(--intro-shift);
+		font-size: var(--intro-size);
+		line-height: var(--intro-lh);
+		letter-spacing: var(--track-text);
+	}
+
+	.selected {
+		padding-top: var(--space-projects);
+	}
+
+	.selected__cards {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 48px;
+	}
+
+	@media (min-width: 768px) {
+		.selected__cards {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 24px;
+		}
+	}
+
+	.approach {
+		display: flex;
+		flex-direction: column;
+		gap: var(--approach-gap);
+		padding-top: calc(var(--space-approach) + 12svh);
+	}
+
+	.approach__manifesto {
+		font-size: min(10vw, 43px);
+		line-height: 1.12;
+		letter-spacing: var(--track-display);
+	}
+
+	.manifesto__word {
+		--unlit: oklch(82% 0 0);
+		color: color-mix(in srgb, var(--text) calc(var(--lit, 1) * 100%), var(--unlit));
+		transition: color 160ms linear;
+	}
+
+	@media print {
+		.manifesto__word {
+			--unlit: var(--text);
+		}
+	}
+
+	@media screen and (prefers-color-scheme: dark) {
+		.manifesto__word {
+			--unlit: oklch(38% 0 0);
+		}
+	}
+
+	@media (min-width: 768px) {
+		.approach__manifesto {
+			font-size: min(5.6vw, 96px);
+			line-height: 1.08;
+		}
+
+		.manifesto__line {
+			display: block;
+		}
+	}
+
+	.approach__list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--principles-gap);
+	}
+
+	.principle {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		overflow: clip;
+	}
+
+	.principle__motion {
+		width: var(--motion-w);
+		max-width: 100%;
+		flex-shrink: 0;
+		margin-inline-start: var(--motion-shift, 0px);
+	}
+
+	.principle__text {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	.principle__title {
+		font-weight: 400;
+		font-size: var(--principle-size);
+		line-height: var(--principle-lh);
+		letter-spacing: var(--track-display);
+	}
+
+	.principle__body {
+		max-width: var(--measure);
+		color: var(--muted);
+		font-size: var(--principle-text-size);
+		line-height: var(--principle-text-lh);
+		letter-spacing: var(--track-text);
+		text-wrap: balance;
+	}
+
+	@media (min-width: 768px) {
+		.principle {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		.principle__text {
+			flex: 1 1 0;
+			max-width: var(--principle-col);
+			gap: 20px;
+		}
+
+		.principle__title {
+			white-space: nowrap;
+		}
+	}
+
+	.principle__line,
+	.principle__line > span {
+		display: block;
+	}
+
+	@media (scripting: enabled) and (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+		.approach__track {
+			height: 305svh;
+			margin-top: calc(-1 * var(--approach-gap));
+		}
+
+		.approach__list {
+			position: sticky;
+			top: 0;
+			display: grid;
+			align-items: center;
+			height: 100svh;
+		}
+
+		.principle {
+			grid-area: 1 / 1;
+			min-width: 0;
+		}
+
+		.principle:not([data-step='active']) {
+			pointer-events: none;
+		}
+
+		/* Shrinks before it would leave a short window. */
+		.principle__motion {
+			width: min(var(--motion-w), calc((100svh - 280px) * 7 / 6));
+			transition: opacity 450ms var(--ease-out);
+		}
+
+		.principle:not([data-step='active']) .principle__motion {
+			opacity: 0;
+		}
+
+		.principle__motion :global(.approach-motion__shape),
+		.principle__motion :global(.approach-motion__origin) {
+			animation: approach-fold 1s linear calc(var(--fold, 0) * -1s) both paused;
+		}
+
+		/* Room for descenders. */
+		.principle :global(.principle__line) {
+			display: block;
+			margin-block: -0.1em -0.2em;
+			padding-block: 0.1em 0.2em;
+			overflow-y: clip;
+			white-space: nowrap;
+		}
+
+		.principle :global(.principle__line > span) {
+			display: block;
+			transition: transform 800ms cubic-bezier(0.46, 0, 0.09, 0.99) calc(var(--line, 0) * 60ms);
+		}
+
+		/* Waits until the old lines have cleared the masks. */
+		.principle[data-step='active'] :global(.principle__line > span) {
+			transition-delay: calc(140ms + var(--line, 0) * 60ms);
+		}
+
+		.principle[data-step='before'] :global(.principle__line > span) {
+			transform: translateY(135%);
+		}
+
+		.principle[data-step='after'] :global(.principle__line > span) {
+			transform: translateY(-135%);
+		}
+
+		.principle:not([data-step='active']) .principle__body:not([data-split]) {
+			visibility: hidden;
+		}
+	}
+
+	@media (scripting: enabled) and (min-height: 480px) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+		.principle__motion {
+			width: min(var(--motion-w), calc((100svh - 168px) * 7 / 6));
+		}
+	}
+
+	@keyframes approach-fold {
+		from {
+			transform: var(--open);
+		}
+		to {
+			transform: var(--resolved);
+		}
+	}
+</style>

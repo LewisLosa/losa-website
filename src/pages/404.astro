@@ -1,0 +1,8 @@
+---
+import NotFoundPage from '../components/notfound/NotFoundPage.astro';
+---
+
+<script is:inline>
+	if (/^\/tr(\/|$)/.test(location.pathname)) location.replace('/tr/404/');
+</script>
+<NotFoundPage />

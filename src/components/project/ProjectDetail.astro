@@ -1,0 +1,190 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import '../../styles/project.css';
+import { widthsFor } from './blocks/frames';
+import MediaFrame from './blocks/MediaFrame.astro';
+import Story from './blocks/Story.astro';
+import Split from './blocks/Split.astro';
+import Gallery from './blocks/Gallery.astro';
+import Flow from './blocks/Flow.astro';
+import ReplayMedia from './interactive/ReplayMedia.astro';
+import ServiceExplorer from './interactive/ServiceExplorer.astro';
+import ServiceMap from './interactive/ServiceMap.astro';
+import { uid } from './interactive/media';
+import { ui } from '../../data/ui';
+import { langOf } from '../../lib/i18n';
+
+interface Props {
+	project: CollectionEntry<'projects'>;
+	context: 'page' | 'sheet';
+}
+
+const { project, context } = Astro.props;
+const { title, summary, facts, hero, blocks } = project.data;
+
+// The same project can appear twice in one document (page and sheet).
+const idPrefix = uid(`project-${project.id}`);
+const titleId = `${idPrefix}-title`;
+
+const Title = context === 'page' ? 'h1' : 'h2';
+const BlockHeading = context === 'page' ? 'h2' : 'h3';
+// losa.dev has no hero and no page of its own.
+const isNote = !hero && !project.data.hasPage;
+
+// `sizes` cannot use CSS variables, so the margins are written out (see ProjectCard.astro).
+const phoneSizes = '(min-width: 390px) calc(98.4127vw - 35.81px), calc(85.7143vw + 13.71px)';
+const fullSizes = `(min-width: 1920px) 1760px, (min-width: 1280px) calc(90vw + 32px), (min-width: 1024px) calc(87.5vw + 64px), (min-width: 768px) 93.75vw, ${phoneSizes}`;
+const halfSizes = `(min-width: 1920px) 868px, (min-width: 1280px) calc(45vw + 4px), (min-width: 1024px) calc(43.75vw + 20px), (min-width: 768px) calc(46.875vw - 12px), ${phoneSizes}`;
+const splitSizes = `(min-width: 1920px) 1165px, (min-width: 768px) 66vw, ${phoneSizes}`;
+
+type Block = (typeof blocks)[number];
+type Row =
+	| { kind: 'block'; block: Block }
+	| { kind: 'split'; story: Extract<Block, { type: 'story' }>; figure: Extract<Block, { type: 'gallery' }> };
+
+// A story followed by one wide figure shares its row.
+const rows: Row[] = [];
+for (let i = 0; i < blocks.length; i++) {
+	const block = blocks[i];
+	const next = blocks[i + 1];
+	if (block.type === 'story' && next?.type === 'gallery' && next.layout === 'single') {
+		rows.push({ kind: 'split', story: block, figure: next });
+		i++;
+	} else {
+		rows.push({ kind: 'block', block });
+	}
+}
+---
+
+<article
+	class="project"
+	data-context={context}
+	data-slug={project.id}
+	data-title-id={titleId}
+	aria-labelledby={titleId}
+	id={idPrefix}
+>
+	{isNote ? (
+		<div class="project__frame project-note">
+			<div class="project-note__art">
+				<Image
+					src={project.data.cover}
+					alt={project.data.coverAlt}
+					widths={widthsFor(project.data.cover, [400, 700, 1000, 1400])}
+					sizes="(min-width: 1280px) 44vw, calc(100vw - 52px)"
+					loading="lazy"
+					decoding="async"
+				/>
+			</div>
+			<div class="project-note__intro">
+				<Title class="project-note__title" id={titleId} data-intro-title>
+					{title}
+				</Title>
+				<p class="project-note__standfirst">
+					{summary.map((line) => (
+						<span class="project__line">{line}</span>
+					))}
+				</p>
+			</div>
+			<dl class="project-note__credits">
+				{facts.map((fact) => (
+					<div class="project-note__credit">
+						<dt>{fact.label}</dt>
+						<dd>{fact.value}</dd>
+					</div>
+				))}
+			</dl>
+			<div class="project-note__notes">
+				{blocks
+					.flatMap((block) => (block.type === 'story' ? block.paragraphs : []))
+					.map((text) => (
+						<p>{text}</p>
+					))}
+			</div>
+		</div>
+	) : (
+		<div class="project__frame">
+			<header class="project__intro-text">
+				<div class="project__overview">
+					<Title class="project__title" id={titleId} data-intro-title data-morph="title">
+						{title}
+					</Title>
+					<p class="project__summary">
+						{summary.map((line) => (
+							<span class="project__line">{line}</span>
+						))}
+					</p>
+				</div>
+				<dl class="project__facts">
+					{facts.map((fact) => (
+						<div class="project__fact">
+							<dt>{fact.label}</dt>
+							<dd data-morph={{ Year: 'year', Type: 'type', Yıl: 'year', Tür: 'type' }[fact.label]}>
+								{fact.href ? (
+									<a class="touch" href={fact.href} target="_blank" rel="noopener noreferrer">
+										{fact.value}
+										<span class="visually-hidden"> {ui[langOf(Astro.url.pathname)].newTab}</span>
+									</a>
+								) : (
+									fact.value
+								)}
+							</dd>
+						</div>
+					))}
+				</dl>
+			</header>
+
+			{hero && (
+				<div class="project__hero">
+					{hero.type === 'image' ? (
+						<MediaFrame
+							image={hero.src}
+							alt={hero.alt}
+							sizes={fullSizes}
+							loading={context === 'page' ? 'eager' : 'lazy'}
+						/>
+					) : (
+						<ServiceMap map={hero} />
+					)}
+				</div>
+			)}
+
+			<div class="project__blocks">
+				{rows.map((row) => {
+					if (row.kind === 'split') {
+						const item = row.figure.items[0];
+						return (
+							<Split
+								label={row.story.label}
+								lead={row.story.lead}
+								paragraphs={row.story.paragraphs}
+								headingLevel={BlockHeading}
+							>
+								<MediaFrame image={item.src} alt={item.alt} sizes={splitSizes} />
+							</Split>
+						);
+					}
+					const { block } = row;
+					switch (block.type) {
+						case 'story':
+							return <Story block={block} headingLevel={BlockHeading} />;
+						case 'gallery':
+							return <Gallery block={block} fullSizes={fullSizes} halfSizes={halfSizes} />;
+						case 'flow':
+							return <Flow block={block} headingLevel={BlockHeading} />;
+						case 'replay':
+							return (
+								<Split label={block.label} lead={block.lead} paragraphs={block.paragraphs} headingLevel={BlockHeading}>
+									<ReplayMedia slot="actions" block={block} part="actions" />
+									<ReplayMedia block={block} part="figure" />
+								</Split>
+							);
+						case 'service-explorer':
+							return <ServiceExplorer block={block} />;
+					}
+				})}
+			</div>
+		</div>
+	)}
+</article>

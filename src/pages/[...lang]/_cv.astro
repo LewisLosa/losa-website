@@ -1,0 +1,26 @@
+---
+// The underscore keeps this page out of the build until there is a new CV; see src/data/site.ts.
+import Layout from '../../layouts/Layout.astro';
+import Sheet from '../../components/sheet/Sheet.astro';
+import CvPreview from '../../components/cv/CvPreview.astro';
+import { cv } from '../../data/cv';
+import { langOf, langPaths, localize } from '../../lib/i18n';
+
+export const getStaticPaths = langPaths;
+
+const lang = langOf(Astro.url.pathname);
+const { pageTitle, description } = cv[lang];
+const home = localize(lang, '/');
+---
+
+<Layout title={pageTitle} description={description}>
+	<Sheet id="cv" surface="plain" open closeHref={home} labelledby="cv-title" class="cv-sheet">
+		<Fragment slot="header" />
+		<CvPreview closeHref={home} />
+	</Sheet>
+</Layout>
+
+<script>
+	import { closeToTarget } from '../../components/contact/standalone';
+	closeToTarget('cv');
+</script>

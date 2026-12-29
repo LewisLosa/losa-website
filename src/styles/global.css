@@ -1,0 +1,375 @@
+@import './fluid.css';
+
+@font-face {
+	font-family: 'Instrument Sans';
+	font-style: normal;
+	font-weight: 400 500;
+	font-display: swap;
+	src: url('/fonts/instrument-sans-variable.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'IBM Plex Mono';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/ibm-plex-mono-400-latin.woff2') format('woff2');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+		U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'IBM Plex Mono';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/ibm-plex-mono-400-latin-ext.woff2') format('woff2');
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+		U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Only for the eyups.party mark, subset to its letters. */
+@font-face {
+	font-family: 'Bricolage Grotesque';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('/fonts/bricolage-grotesque-700.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Bricolage Grotesque';
+	font-style: normal;
+	font-weight: 300;
+	font-display: swap;
+	src: url('/fonts/bricolage-grotesque-300.woff2') format('woff2');
+}
+
+:root {
+	color-scheme: light dark;
+	--text: oklch(0% 0 0);
+	--ink: oklch(17.3% 0 0);
+	--muted: oklch(56.6% 0 0);
+	--paper: oklch(100% 0 0);
+	--rule: oklch(89.8% 0 0);
+	--media: oklch(97% 0 0);
+	--media-text: oklch(46.8% 0 0);
+	--menu-ground: var(--ink);
+	/* Dark in both modes. */
+	--panel: oklch(17.3% 0 0);
+	--panel-text: oklch(100% 0 0);
+
+	--font-sans: 'Instrument Sans', system-ui, sans-serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+	--font-mark: 'Bricolage Grotesque', var(--font-sans);
+
+	--track-display: -0.03em;
+	--track-ui: -0.02em;
+	--track-text: -0.01em;
+	--track-long: -0.005em;
+
+	--max-content: 1760px;
+	--caption-gap: 12px;
+	--focus-width: 2px;
+	--ease-out: cubic-bezier(0, 0, 0.58, 1);
+	--link-duration: 200ms;
+	--card-duration: 320ms;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+	:root {
+		--text: oklch(97% 0 0);
+		--ink: oklch(93% 0 0);
+		--muted: oklch(68% 0 0);
+		--paper: oklch(17.3% 0 0);
+		--rule: oklch(32% 0 0);
+		--media: oklch(24% 0 0);
+		--media-text: oklch(75% 0 0);
+		--menu-ground: oklch(30% 0 0);
+		--panel: oklch(22.5% 0 0);
+	}
+}
+
+@media (prefers-contrast: more) {
+	:root {
+		--muted: var(--ink);
+		--rule: var(--ink);
+	}
+}
+
+@media print {
+	.site-header,
+	.site-menu,
+	.site-footer,
+	.skip-link {
+		display: none;
+	}
+
+	figure,
+	img {
+		break-inside: avoid;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	scroll-behavior: smooth;
+	-webkit-tap-highlight-color: transparent;
+}
+
+body {
+	margin: 0;
+	background: var(--paper);
+	color: var(--text);
+	font-family: var(--font-sans);
+	font-weight: 400;
+	font-size: 18px;
+	line-height: 24px;
+	letter-spacing: var(--track-text);
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+	overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+	margin: 0;
+}
+
+ul,
+ol {
+	padding: 0;
+	list-style: none;
+}
+
+img,
+svg {
+	display: block;
+	max-width: 100%;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	letter-spacing: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+
+code,
+kbd,
+pre,
+samp {
+	font-family: var(--font-mono);
+	font-weight: 400;
+}
+
+.muted {
+	color: var(--muted);
+}
+
+::selection {
+	background: var(--ink);
+	color: var(--paper);
+}
+
+:is(.service-map__canvas, .service-explorer__module, .overlay, figure.code) ::selection {
+	background: var(--panel-text);
+	color: var(--panel);
+}
+
+:focus-visible {
+	outline: var(--focus-width) solid var(--ink);
+	outline-offset: 4px;
+	border-radius: 2px;
+}
+
+:focus:not(:focus-visible) {
+	outline: none;
+}
+
+.visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+.skip-link {
+	position: fixed;
+	top: 8px;
+	left: 8px;
+	z-index: 100;
+	padding: 10px 16px;
+	background: var(--ink);
+	color: var(--paper);
+	font-weight: 500;
+	letter-spacing: var(--track-ui);
+	transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+	transform: none;
+	outline-color: var(--ink);
+}
+
+.page {
+	width: 100%;
+	max-width: calc(var(--max-content) + 2 * var(--margin));
+	margin-inline: auto;
+	padding-inline: var(--margin);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition: none !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* Waits for src/lib/intro.ts, 1.5 s at most. */
+html[data-intro] main,
+html[data-intro] .site-footer {
+	animation: intro-hold 1.5s linear;
+}
+
+@keyframes intro-hold {
+	from,
+	to {
+		opacity: 0;
+	}
+}
+
+/* List ↔ detail (src/components/PageTransition.astro) */
+::view-transition {
+	background: var(--paper); /* the header blends with it between the two pages */
+	pointer-events: none;
+}
+
+.site-header {
+	view-transition-name: site-header;
+}
+
+/* One after the other, so the texts never overlap. */
+::view-transition-old(root) {
+	animation: page-out 120ms ease-out both;
+}
+
+::view-transition-new(root) {
+	animation: page-in 450ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+@keyframes page-out {
+	to {
+		opacity: 0;
+		filter: blur(2px);
+	}
+}
+
+@keyframes page-in {
+	from {
+		opacity: 0;
+		filter: blur(2px);
+	}
+}
+
+::view-transition-group(.morph-cover) {
+	animation-name: none;
+	translate: 0 var(--morph-scroll, 0px);
+}
+
+::view-transition-old(.morph-cover),
+::view-transition-new(.morph-cover) {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	overflow: clip;
+	animation-name: none;
+}
+
+/* The group's clip shows the rest of it at the start. */
+::view-transition-old(.morph-cover) {
+	overflow: visible;
+}
+
+::view-transition-group(site-header) {
+	z-index: 2;
+}
+
+::view-transition-group(.morph) {
+	z-index: 1;
+	transform-origin: 0 0;
+	translate: 0 var(--morph-scroll, 0px);
+}
+
+::view-transition-group(.morph),
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+	animation-name: none;
+}
+
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+	width: 100%;
+	height: 100%;
+	mix-blend-mode: plus-lighter;
+}
+
+/* No counterpart on the next page: leave with the old one. */
+::view-transition-old(.morph):only-child,
+::view-transition-old(.morph-cover):only-child {
+	animation: morph-out 140ms both;
+}
+
+@keyframes morph-out {
+	to {
+		opacity: 0;
+	}
+}
+
+/* 44 px hit area without moving the layout. :where() lets a control keep its own position. */
+:where(.touch) {
+	position: relative;
+}
+
+.touch::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: max(100%, 44px);
+	height: max(100%, 44px);
+	transform: translate(-50%, -50%);
+}

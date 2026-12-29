@@ -1,0 +1,259 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { ui } from '../data/ui';
+import { langOf } from '../lib/i18n';
+
+interface Props {
+	href: string;
+	title: string;
+	year: number;
+	cover: ImageMetadata;
+	coverAlt: string;
+	coverPosition?: string;
+	sizes?: string;
+	loading?: 'lazy' | 'eager';
+	headingLevel?: 'h2' | 'h3' | 'h4';
+	type?: string;
+	tone?: 'black' | 'ink';
+}
+
+// `sizes` cannot use CSS variables, so the margins of fluid.css are written out.
+const cardSizes =
+	'(min-width: 1920px) 570.67px, (min-width: 1280px) calc(30vw - 5.33px), (min-width: 1024px) calc(29.1667vw + 5.33px), (min-width: 768px) calc(31.25vw - 16px), (min-width: 390px) calc(98.4127vw - 35.81px), calc(85.7143vw + 13.71px)';
+
+const {
+	href,
+	title,
+	year,
+	cover,
+	coverAlt,
+	coverPosition = 'center',
+	sizes = cardSizes,
+	loading = 'lazy',
+	headingLevel: Heading = 'h3',
+	type,
+	tone = 'black',
+} = Astro.props;
+
+const eager = loading === 'eager';
+const widths = [224, 280, 348, 400, 480, 572, 700, 860, 1040, 1250, 1440];
+const fallbackFormat = cover.format === 'jpg' || cover.format === 'jpeg' ? cover.format : 'png';
+const [avif, webp, fallback] = await Promise.all(
+	(['avif', 'webp', fallbackFormat] as const).map((format) => getImage({ src: cover, format, widths, sizes })),
+);
+
+function coverUrl(src: string) {
+	if (!eager || !src.startsWith('http')) return src;
+	const { pathname, search } = new URL(src);
+	return pathname + search;
+}
+
+const srcset = ({ srcSet }: typeof fallback) =>
+	eager ? srcSet.values.map(({ url, descriptor }) => `${coverUrl(url)} ${descriptor}`).join(', ') : srcSet.attribute;
+---
+
+<a class:list={['project-card', { 'project-card--ink': tone === 'ink' }]} href={href} data-project-card>
+	<span class="project-card__cover" data-media-state="ready">
+		<picture>
+			<source type="image/avif" srcset={srcset(avif)} sizes={sizes} />
+			<source type="image/webp" srcset={srcset(webp)} sizes={sizes} />
+			<img
+				{...fallback.attributes}
+				src={coverUrl(fallback.src)}
+				srcset={srcset(fallback)}
+				alt={coverAlt}
+				sizes={sizes}
+				loading={loading}
+				fetchpriority={eager ? 'high' : undefined}
+				decoding={eager ? 'sync' : 'async'}
+				class="project-card__img"
+				style={`object-position: ${coverPosition}`}
+			/>
+		</picture>
+		<span class="project-card__unavailable" aria-hidden="true">
+			{ui[langOf(Astro.url.pathname)].imageUnavailable}
+		</span>
+	</span>
+	<span class:list={['project-card__caption', { 'project-card__caption--typed': type }]}>
+		<Heading class="project-card__title" data-morph="title">
+			{title}
+			<span class="project-card__arrow" aria-hidden="true">
+				↗
+			</span>
+		</Heading>
+		{type && (
+			<span class="project-card__type" data-morph="type">
+				{type}
+			</span>
+		)}
+		<span class="project-card__year" data-morph="year">
+			{year}
+		</span>
+	</span>
+</a>
+
+<style>
+	.project-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--caption-gap);
+		min-width: 0;
+	}
+
+	.project-card__cover {
+		position: relative;
+		display: block;
+		aspect-ratio: 379 / 233;
+		overflow: hidden;
+		background: var(--media);
+	}
+
+	.project-card__cover :global(picture),
+	.project-card__cover :global(img) {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	.project-card__cover :global(img) {
+		object-fit: cover;
+		transition:
+			transform var(--card-duration) var(--ease-out),
+			opacity var(--link-duration) var(--ease-out);
+	}
+
+	.project-card__cover[data-media-state='loading'] :global(img) {
+		opacity: 0;
+	}
+
+	.project-card__cover[data-media-state='error'] :global(img) {
+		visibility: hidden;
+	}
+
+	.project-card__unavailable {
+		position: absolute;
+		inset: 0;
+		display: none;
+		align-items: center;
+		justify-content: center;
+		color: var(--media-text);
+		font-size: 20px;
+		line-height: 30px;
+	}
+
+	.project-card__cover[data-media-state='error'] .project-card__unavailable {
+		display: flex;
+	}
+
+	.project-card__caption {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 16px;
+		font-size: 18px;
+		line-height: 24px;
+		letter-spacing: var(--track-text);
+	}
+
+	.project-card__title {
+		position: relative;
+		font: inherit;
+		color: var(--text);
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	@media (max-width: 767.98px) {
+		.project-card__title {
+			color: var(--ink);
+		}
+	}
+
+	.project-card--ink .project-card__title {
+		color: var(--ink);
+	}
+
+	.project-card__type {
+		display: none;
+	}
+
+	@media (min-width: 768px) {
+		.project-card__caption--typed {
+			align-items: flex-start;
+			gap: 10px;
+		}
+
+		.project-card__caption--typed .project-card__title {
+			flex: 0 1 auto;
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+
+		.project-card__type {
+			display: block;
+			flex: 0 999 auto;
+			min-width: 0;
+			margin-left: auto;
+			padding-left: 14px;
+			color: var(--muted);
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		.project-card__type + .project-card__year::before {
+			content: '·' / '';
+			margin-inline: -4px 6px;
+		}
+	}
+
+	/* Out of flow, so the caption keeps no gap for the arrow. */
+	.project-card__arrow {
+		position: absolute;
+		left: calc(100% + 4px);
+		top: 0;
+		opacity: 0;
+		transition: opacity var(--card-duration) var(--ease-out);
+	}
+
+	.project-card__year {
+		color: var(--muted);
+		flex-shrink: 0;
+	}
+
+	.project-card:hover .project-card__arrow,
+	.project-card:focus-visible .project-card__arrow {
+		opacity: 1;
+	}
+
+	@media (hover: hover) {
+		.project-card:hover .project-card__cover :global(img) {
+			transform: scale(1.02);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.project-card:hover .project-card__cover :global(img) {
+			transform: none;
+		}
+	}
+
+	.project-card:focus-visible {
+		outline-offset: 6px;
+	}
+</style>
+
+<script>
+	for (const box of document.querySelectorAll<HTMLElement>('[data-project-card] [data-media-state]')) {
+		const img = box.querySelector('img');
+		if (!img) continue;
+		const settle = () => (box.dataset.mediaState = img.naturalWidth > 0 ? 'ready' : 'error');
+		if (img.complete) settle();
+		else {
+			box.dataset.mediaState = 'loading';
+			img.addEventListener('load', settle, { once: true });
+			img.addEventListener('error', () => (box.dataset.mediaState = 'error'), { once: true });
+		}
+	}
+</script>

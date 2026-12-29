@@ -1,0 +1,75 @@
+---
+// Behaviour and history rules: src/lib/sheet.ts.
+import '../../styles/sheet.css';
+import { collectionText } from '../../data/collections';
+import { langOf } from '../../lib/i18n';
+
+interface Props {
+	/** Also the history key. */
+	id: string;
+	surface?: 'plain' | 'paper';
+	label?: string;
+	labelledby?: string;
+	open?: boolean;
+	/** Where Close goes without JS. */
+	closeHref?: string;
+	/** `split`: the header sits over the right column on wide screens. */
+	layout?: 'stack' | 'split';
+	class?: string;
+}
+
+const {
+	id,
+	surface = 'plain',
+	label,
+	labelledby,
+	open = false,
+	closeHref,
+	layout = 'stack',
+	class: className,
+} = Astro.props;
+const sheetText = collectionText[langOf(Astro.url.pathname)].sheet;
+const labelId = `${id}-label`;
+const hasHeaderSlot = Astro.slots.has('header');
+const hasFooter = Astro.slots.has('footer');
+---
+
+<dialog
+	id={id}
+	class:list={['sheet', `sheet--${surface}`, className]}
+	data-sheet
+	data-layout={layout}
+	data-close-href={closeHref}
+	aria-labelledby={labelledby ?? (label ? labelId : undefined)}
+	open={open}
+>
+	<div class="sheet__paper" data-sheet-paper tabindex="-1">
+		{hasHeaderSlot ? (
+			<slot name="header" />
+		) : (
+			<div class="sheet__header">
+				<p class="sheet__label" id={labelId} data-sheet-label>
+					{label}
+				</p>
+				{closeHref ? (
+					<a class="sheet__close" href={closeHref} data-sheet-close>
+						{sheetText.close}
+					</a>
+				) : (
+					<button class="sheet__close" type="button" data-sheet-close>
+						{sheetText.close}
+					</button>
+				)}
+			</div>
+		)}
+		<div class="sheet__body" data-sheet-body>
+			<slot />
+		</div>
+		{hasFooter && <slot name="footer" />}
+	</div>
+</dialog>
+
+<script>
+	import { initSheets } from '../../lib/sheet';
+	initSheets();
+</script>

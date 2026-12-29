@@ -1,0 +1,180 @@
+/* --nf-w is the width of the "404" block; its parts are shares of it. */
+:root {
+	--nf-w: 320px;
+	--nf-title: 36px;
+	--nf-title-lh: 42px;
+	--nf-text: 18px;
+	--nf-text-lh: 26px;
+	--nf-link: 22px;
+	--nf-link-lh: 36px;
+	--nf-gap: 36px;
+	--nf-message-gap: 14px;
+	--nf-indent: 0px;
+}
+@media (min-width: 390px) and (max-width: 767.98px) {
+	:root {
+		--nf-w: calc(320px + 169.6 * (100vw - 390px) / 378);
+		--nf-title: calc(36px + 24 * (100vw - 390px) / 378);
+		--nf-title-lh: calc(42px + 26 * (100vw - 390px) / 378);
+		--nf-text: calc(18px + 6 * (100vw - 390px) / 378);
+		--nf-text-lh: calc(26px + 6 * (100vw - 390px) / 378);
+		--nf-link: calc(22px + 8 * (100vw - 390px) / 378);
+		--nf-link-lh: calc(36px + 4 * (100vw - 390px) / 378);
+	}
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+	:root {
+		--nf-w: calc(489.6px + 54.4 * (100vw - 768px) / 256);
+		--nf-title: 60px;
+		--nf-title-lh: 68px;
+		--nf-text: 24px;
+		--nf-text-lh: 32px;
+		--nf-link: 30px;
+		--nf-link-lh: 40px;
+	}
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+	:root {
+		--nf-w: calc(544px + 136 * (100vw - 1024px) / 256);
+		--nf-title: calc(49.8px + 10.2 * (100vw - 1024px) / 256);
+		--nf-title-lh: calc(56.44px + 11.56 * (100vw - 1024px) / 256);
+		--nf-text: calc(19.92px + 4.08 * (100vw - 1024px) / 256);
+		--nf-text-lh: calc(26.56px + 5.44 * (100vw - 1024px) / 256);
+		--nf-link: calc(24.9px + 5.1 * (100vw - 1024px) / 256);
+		--nf-link-lh: calc(33.2px + 6.8 * (100vw - 1024px) / 256);
+		--nf-gap: calc(29.88px + 6.12 * (100vw - 1024px) / 256);
+		--nf-message-gap: calc(11.62px + 2.38 * (100vw - 1024px) / 256);
+		--nf-indent: calc(16.6px + 31.4 * (100vw - 1024px) / 256);
+	}
+}
+@media (min-width: 1280px) {
+	:root {
+		--nf-w: calc(680px + 337 * (100vw - 1280px) / 640);
+		--nf-title: 60px;
+		--nf-title-lh: 68px;
+		--nf-text: 24px;
+		--nf-text-lh: 32px;
+		--nf-link: 30px;
+		--nf-link-lh: 40px;
+		--nf-indent: 48px;
+	}
+}
+@media (min-width: 1920px) {
+	:root {
+		--nf-w: 1017px;
+	}
+}
+
+.notfound {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 36px;
+	padding-top: 62px;
+}
+
+.notfound-mark {
+	position: relative;
+	flex: none;
+	width: var(--nf-w);
+	max-width: 100%;
+	aspect-ratio: 1017 / 480;
+	container-type: inline-size;
+	color: var(--ink);
+}
+
+.notfound-mark__motion {
+	position: absolute;
+	top: 50%;
+	left: calc(50% - 0.0167cqw);
+	width: 60.226cqw;
+	transform: translate(-50%, -50%);
+	--motion-stroke: 0.11472cqw;
+}
+
+.notfound-mark__digit {
+	position: absolute;
+	top: 0;
+	font-size: 47.198cqw;
+	line-height: 47.198cqw;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.notfound-mark__digit--left {
+	left: -0.885cqw;
+}
+
+.notfound-mark__digit--right {
+	left: 72.14cqw;
+}
+
+.notfound__recovery {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--nf-gap);
+	width: 100%;
+	max-width: 619px;
+	text-align: center;
+}
+
+.notfound__message {
+	display: flex;
+	flex-direction: column;
+	gap: var(--nf-message-gap);
+	width: 100%;
+}
+
+.notfound__title {
+	font-size: var(--nf-title);
+	line-height: var(--nf-title-lh);
+	font-weight: 500;
+	letter-spacing: var(--track-display);
+	color: var(--ink);
+}
+
+.notfound__text {
+	font-size: var(--nf-text);
+	line-height: var(--nf-text-lh);
+	letter-spacing: var(--track-text);
+	color: var(--muted);
+}
+
+.notfound__home {
+	font-size: var(--nf-link);
+	line-height: var(--nf-link-lh);
+	letter-spacing: var(--track-ui);
+	color: var(--ink);
+	white-space: nowrap;
+	transition: color var(--link-duration) var(--ease-out);
+}
+
+@media (hover: hover) {
+	.notfound__home:hover {
+		color: var(--muted);
+	}
+}
+
+.notfound__home:active {
+	color: var(--muted);
+}
+
+@media (min-width: 1024px) {
+	.notfound {
+		flex-direction: row;
+		justify-content: space-between;
+		gap: 0;
+	}
+
+	.notfound__recovery {
+		flex: 1 1 0;
+		align-items: flex-start;
+		padding-left: var(--nf-indent);
+		text-align: left;
+	}
+
+	.notfound__title {
+		white-space: nowrap;
+	}
+}

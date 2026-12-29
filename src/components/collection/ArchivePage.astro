@@ -1,0 +1,45 @@
+---
+// /archive/<slug>/ renders this page with that entry's sheet open.
+import type { CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import CollectionView from './CollectionView.astro';
+import ProjectSheet from '../sheet/ProjectSheet.astro';
+import { byArchiveOrder, collectionText } from '../../data/collections';
+import { projectsIn } from '../../lib/content';
+import { langOf, localize } from '../../lib/i18n';
+import { ogImageFor } from '../../lib/og';
+
+interface Props {
+	open?: CollectionEntry<'projects'>;
+}
+
+const { open } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const { archiveDescription, archiveTitle } = collectionText[lang];
+const base = localize(lang, '/archive/');
+const entries = byArchiveOrder(await projectsIn(lang));
+const hrefs = entries.map((entry) => `${base}${entry.id}/`);
+const ogImage = open && ogImageFor(lang, open.id);
+---
+
+<Layout
+	title={open ? `${open.data.title} · ${archiveTitle}` : archiveTitle}
+	description={open ? open.data.summary.join(' ') : archiveDescription}
+	ogImage={ogImage}
+	ogImageAlt={ogImage && open?.data.coverAlt}
+	canonicalPath={open?.data.hasPage ? `/projects/${open.id}/` : undefined}
+	markdown={open !== undefined}
+>
+	<CollectionView title={archiveTitle} base={base} entries={entries} hrefs={hrefs} preview />
+	<ProjectSheet
+		id="archive-sheet"
+		collection="Archive"
+		entries={entries}
+		hrefs={hrefs}
+		triggers={`[data-collection] a[href^='${base}']:is(.index-row, .project-card)`}
+		open={open}
+		closeHref={base}
+	>
+		<slot />
+	</ProjectSheet>
+</Layout>

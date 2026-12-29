@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ArchivePage from '../../../components/collection/ArchivePage.astro';
+import ProjectDetail from '../../../components/project/ProjectDetail.astro';
+import { projectsIn } from '../../../lib/content';
+import { langParam, langs } from '../../../lib/i18n';
+
+export async function getStaticPaths() {
+	const all = await Promise.all(
+		langs.map(async (lang) =>
+			(await projectsIn(lang)).map((entry) => ({
+				params: { lang: langParam(lang), slug: entry.id },
+				props: { entry },
+			})),
+		),
+	);
+	return all.flat();
+}
+
+const { entry } = Astro.props as { entry: CollectionEntry<'projects'> };
+---
+
+<ArchivePage open={entry}>
+	<ProjectDetail project={entry} context="sheet" />
+</ArchivePage>

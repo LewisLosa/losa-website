@@ -1,0 +1,68 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Sheet from './Sheet.astro';
+import { collectionText } from '../../data/collections';
+import { langOf, localize } from '../../lib/i18n';
+
+interface Props {
+	id: string;
+	collection: 'Projects' | 'Archive';
+	entries: CollectionEntry<'projects'>[];
+	hrefs: string[];
+	triggers: string;
+	/** Direct visits pass the matching project body in the default slot. */
+	open?: CollectionEntry<'projects'>;
+	closeHref: string;
+	warmCover?: boolean;
+}
+
+const { id, collection, entries, hrefs, triggers, open, closeHref, warmCover = false } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const t = collectionText[lang];
+const total = entries.length;
+const surface = collection === 'Archive' ? 'paper' : 'plain';
+const items = entries.map((entry, index) => ({
+	slug: entry.id,
+	href: hrefs[index],
+	fragment: localize(lang, `/archive/sheet/${entry.id}/`),
+	label: t.sheetLabel(collection, index + 1, total),
+	layout: entry.data.hero ? 'stack' : 'split',
+}));
+const openIndex = open ? entries.findIndex((entry) => entry.id === open.id) : -1;
+const current = openIndex >= 0 ? items[openIndex] : items[0];
+const next = openIndex >= 0 ? items[(openIndex + 1) % total] : items[1 % total];
+---
+
+<Sheet
+	id={id}
+	surface={surface}
+	label={current.label}
+	open={openIndex >= 0}
+	closeHref={closeHref}
+	layout={openIndex >= 0 ? (current.layout as 'stack' | 'split') : 'stack'}
+	class="project-sheet"
+>
+	<slot />
+	<Fragment slot="footer">
+		<hr class="sheet__divider" />
+		<nav class="sheet__pagination" aria-label={t.sheetNav(collection)}>
+			<a class="sheet__back" href={closeHref} data-sheet-close>
+				{t.sheet.back}
+			</a>
+			<a class="sheet__next" href={next.href} data-sheet-next>
+				{t.sheet.next}
+			</a>
+		</nav>
+	</Fragment>
+</Sheet>
+
+<script
+	is:inline
+	type="application/json"
+	data-project-sheet={id}
+	set:html={JSON.stringify({ items, triggers, current: openIndex >= 0 ? current.slug : null, warmCover })}
+/>
+<script>
+	import '../project/client';
+	import '../../lib/sheet-project';
+</script>

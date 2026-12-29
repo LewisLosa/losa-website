@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+// Deploy: bunx wrangler deploy --config worker/wrangler.jsonc
+// Secrets (once each): bunx wrangler secret put RESEND_API_KEY --config worker/wrangler.jsonc
+//                      bunx wrangler secret put TURNSTILE_SECRET --config worker/wrangler.jsonc
+// Until both exist the Worker answers 503 and sends nothing.
+{
+	"name": "losa-contact",
+	"main": "contact.js",
+	"compatibility_date": "2026-12-01",
+	// Expose only the custom domain.
+	"workers_dev": false,
+	"preview_urls": false,
+	// Cloudflare creates the DNS record and certificate for this hostname on deploy.
+	"routes": [{ "pattern": "contact.losa.dev", "custom_domain": true }],
+	"vars": {
+		// Separate origins with commas and no spaces. www redirects to losa.dev.
+		"ALLOWED_ORIGINS": "https://www.losa.dev,https://losa.dev",
+	},
+	"ratelimits": [
+		{
+			"name": "LIMITER",
+			// Must be unique among the rate limiters of this Cloudflare account.
+			"namespace_id": "1001",
+			// Count requests per visitor IP before checking Turnstile.
+			"simple": { "limit": 5, "period": 60 },
+		},
+		{
+			"name": "ALERT_LIMITER",
+			"namespace_id": "1002",
+			// Shared across all delivery failures.
+			"simple": { "limit": 1, "period": 60 },
+		},
+	],
+	// Failure alerts, through Cloudflare Email Service. The binding can mail only this address.
+	"send_email": [{ "name": "ALERTS", "destination_address": "alerts@losa.dev" }],
+	"observability": { "enabled": true },
+}

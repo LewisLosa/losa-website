@@ -1,0 +1,131 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+import EssayBody from '../../../components/writing/EssayBody.astro';
+import ServiceMap from '../../../components/project/interactive/ServiceMap.astro';
+import { collectionText, essayLead } from '../../../data/collections';
+import { ui } from '../../../data/ui';
+import { essaysIn, projectsIn } from '../../../lib/content';
+import { langOf, langParam, langs, localize } from '../../../lib/i18n';
+import { ogImageFor } from '../../../lib/og';
+import { essaySchema } from '../../../lib/schema';
+import '../../../styles/prose.css';
+
+export async function getStaticPaths() {
+	const all = await Promise.all(
+		langs.map(async (lang) => {
+			const pages = await essaysIn(lang);
+			return pages.map((entry, index) => ({
+				params: { lang: langParam(lang), slug: entry.id },
+				props: { entry, next: pages[(index + 1) % pages.length] },
+			}));
+		}),
+	);
+	return all.flat();
+}
+
+interface Props {
+	entry: CollectionEntry<'writing'>;
+	next: CollectionEntry<'writing'>;
+}
+
+const { entry, next } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const t = ui[lang];
+const { essayPage } = collectionText[lang];
+const base = localize(lang, '/writing/');
+const { title, titleLines, category, date, updated, contents } = entry.data;
+const description = essayLead(entry);
+const ogImage = ogImageFor(lang, entry.id);
+const { Content, headings } = await render(entry);
+const year = date.slice(0, 4);
+
+// Notes uses the footnote block's id rather than a generated heading slug.
+const idFor = (heading: string) =>
+	[collectionText.en, collectionText.tr].some((text) => text.essayPage.notes === heading)
+		? 'notes'
+		: headings.find((h) => h.depth === 2 && h.text === heading)?.slug;
+const toc = contents.map(({ label, heading }) => {
+	const id = idFor(heading);
+	if (!id) throw new Error(`${entry.id}: no heading "${heading}" for contents label "${label}"`);
+	return { label, id };
+});
+// <figure data-embed="service-map" data-project="…"> gets that project's live map.
+const embedProject = entry.body?.match(/data-embed="service-map" data-project="([^"]+)"/)?.[1];
+const embedHero = embedProject ? (await projectsIn(lang)).find(({ id }) => id === embedProject)?.data.hero : undefined;
+const serviceMap = embedHero?.type === 'service-map' ? embedHero : undefined;
+if (embedProject && !serviceMap) throw new Error(`${entry.id}: project "${embedProject}" has no service map`);
+---
+
+<Layout
+	title={title}
+	description={description}
+	ogImage={ogImage}
+	ogImageAlt={title}
+	closing="next"
+	schema={essaySchema(lang, entry, description, ogImage)}
+	article={{ published: date, modified: updated ?? date }}
+	markdown
+>
+	<article class="essay page">
+		<header class="essay__header">
+			<h1 class="essay__title" data-intro-title data-morph="title">
+				{titleLines ? titleLines.map((line) => <span class="essay__title-line">{line}</span>) : title}
+			</h1>
+		</header>
+		<div class="essay__body">
+			<aside class="essay__guide" aria-label={t.aboutEssay}>
+				<p class="essay__byline">
+					<span class="essay__category" data-morph="type">
+						{category}
+					</span>
+					<span class="essay__year" data-morph="year">
+						<time datetime={year}>{year}</time>
+					</span>
+				</p>
+				<nav class="essay__toc" aria-labelledby="toc-label">
+					<p class="essay__toc-label" id="toc-label">
+						{essayPage.contents}
+					</p>
+					<ul role="list">
+						{toc.map((item) => (
+							<li>
+								<a class="touch" href={`#${item.id}`}>
+									{item.label}
+								</a>
+							</li>
+						))}
+					</ul>
+				</nav>
+			</aside>
+			<EssayBody source={entry.body ?? ''}>
+				<Content />
+				{serviceMap && <ServiceMap slot="service-map" map={serviceMap} />}
+			</EssayBody>
+		</div>
+	</article>
+
+	<Fragment slot="next">
+		<nav class="essay-next" aria-label={t.essayNav}>
+			<a class="essay-next__next touch" href={`${base}${next.id}/`} rel="next">
+				{essayPage.next}
+				<span class="visually-hidden">: {next.data.title}</span>
+			</a>
+			<a class="essay-next__all" href={base}>
+				{essayPage.all}
+			</a>
+		</nav>
+	</Fragment>
+</Layout>
+
+<script>
+	// In-page jumps also move keyboard focus.
+	for (const link of document.querySelectorAll<HTMLAnchorElement>('.essay a[href^="#"]')) {
+		link.addEventListener('click', () => {
+			const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+			if (!target) return;
+			if (!target.matches('a[href], button, [tabindex]')) target.setAttribute('tabindex', '-1');
+			requestAnimationFrame(() => target.focus({ preventScroll: true }));
+		});
+	}
+</script>

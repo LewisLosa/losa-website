@@ -1,0 +1,771 @@
+/* Every length is a multiple of --u, so the letter scales with its paper:
+   1050 units wide from 720 px, 366 units below. */
+
+.sheet.contact-sheet {
+	--sheet-width: min(1050px, 100vw - 2 * var(--sheet-gap));
+}
+
+.sheet.contact-sheet .sheet__paper {
+	gap: 0;
+	padding: 0;
+}
+
+.sheet.contact-sheet .sheet__body {
+	padding-top: 0;
+}
+
+@media (min-width: 1280px) {
+	.sheet.contact-sheet {
+		padding: calc(48px + 24 * (min(100vw, 1920px) - 1280px) / 640) 0 48px;
+	}
+}
+
+.cl {
+	--letter-ink: oklch(17.3% 0.002 107);
+	--letter-soft: oklch(48.8% 0.006 107);
+	--letter-label: oklch(45% 0 0);
+	--letter-rule: rgb(16 16 15 / 0.32);
+	--letter-error: oklch(46.4% 0.135 30);
+	display: block;
+	container: contact-letter / inline-size;
+	color: var(--letter-ink);
+	font-family: var(--font-sans);
+	font-weight: 400;
+}
+
+/* Dark Reader leaves images alone and darkens the thin lines too much. */
+[data-darkreader-scheme='dark'] .cl {
+	--letter-rule: oklch(60% 0 0);
+}
+
+[data-darkreader-scheme='dark'] .cl__postmark {
+	filter: invert(1);
+}
+
+@media screen and (prefers-color-scheme: dark) {
+	.cl {
+		--letter-ink: oklch(93% 0.002 107);
+		--letter-soft: oklch(75% 0.006 107);
+		--letter-label: oklch(75% 0 0);
+		--letter-rule: rgb(255 255 255 / 0.3);
+		--letter-error: oklch(75% 0.12 30);
+	}
+
+	.cl__postmark {
+		filter: invert(1);
+	}
+}
+
+.cl__paper {
+	--u: calc(100cqi / 1050);
+	position: relative;
+	min-height: calc(1485 * var(--u));
+	padding: calc(390 * var(--u)) calc(72 * var(--u)) calc(94 * var(--u));
+}
+
+.cl__brand,
+.cl__email,
+.cl__place,
+.cl__close,
+.cl__postmark,
+.cl__salutation {
+	position: absolute;
+	white-space: nowrap;
+}
+
+.cl__brand {
+	left: calc(72 * var(--u));
+	top: calc(60 * var(--u));
+	font-size: calc(36 * var(--u));
+	line-height: calc(42 * var(--u));
+	letter-spacing: -0.04em;
+}
+
+.cl__email,
+.cl__place,
+.cl__close {
+	font-size: calc(20 * var(--u));
+	line-height: calc(26 * var(--u));
+	letter-spacing: var(--track-text);
+}
+
+.cl__email {
+	left: calc(382 * var(--u));
+	top: calc(64 * var(--u));
+}
+
+.cl__place {
+	left: calc(382 * var(--u));
+	top: calc(92 * var(--u));
+}
+
+.cl__close {
+	left: calc(912 * var(--u));
+	top: calc(64 * var(--u));
+}
+
+.cl__postmark {
+	left: calc(767 * var(--u));
+	top: calc(148 * var(--u));
+	width: calc(268.8 * var(--u));
+	height: calc(230.4 * var(--u));
+	max-width: none;
+}
+
+.cl__salutation {
+	left: calc(66 * var(--u));
+	top: calc(209 * var(--u));
+	font-size: calc(100 * var(--u));
+	line-height: calc(110 * var(--u));
+	font-weight: 400;
+	letter-spacing: -0.04em;
+}
+
+.cl__form[hidden],
+.cl-sent[hidden] {
+	display: none;
+}
+
+.cl__topics {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+
+.cl__legend {
+	padding: 0;
+	font-size: calc(32 * var(--u));
+	line-height: calc(40 * var(--u));
+	letter-spacing: var(--track-ui);
+}
+
+.cl__options {
+	margin-top: calc(14 * var(--u));
+}
+
+.cl__option {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	width: calc(260 * var(--u));
+	height: calc(36 * var(--u));
+	padding-top: calc(5 * var(--u));
+	padding-left: calc(32 * var(--u));
+	font-size: calc(20 * var(--u));
+	line-height: calc(26 * var(--u));
+	letter-spacing: var(--track-text);
+	cursor: pointer;
+}
+
+.cl__option input {
+	position: absolute;
+	left: 0;
+	top: calc(10 * var(--u));
+	width: calc(16 * var(--u));
+	height: calc(16 * var(--u));
+	margin: 0;
+	appearance: none;
+	border: calc(1.3 * var(--u)) solid var(--letter-ink);
+	border-radius: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.cl__option input:checked {
+	background: var(--letter-ink);
+}
+
+/* High contrast replaces the background, the only sign of a tick. */
+@media (forced-colors: active) {
+	.cl__option input {
+		appearance: auto;
+	}
+}
+
+.cl__option input:focus-visible {
+	outline-offset: 2px;
+}
+
+.cl-field {
+	position: relative;
+	display: flow-root;
+}
+
+.cl-field input,
+.cl-field textarea {
+	display: block;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--letter-ink);
+	font: inherit;
+	appearance: none;
+	scroll-margin-block: 96px;
+}
+
+.cl-field input:focus-visible,
+.cl-field textarea:focus-visible {
+	outline-offset: 6px;
+}
+
+.cl-field ::placeholder {
+	color: var(--letter-ink);
+	opacity: 0.64;
+}
+
+/* The placeholder names the field; the label stays for screen readers. */
+.cl-field__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.cl-field__error {
+	position: absolute;
+	color: var(--letter-error);
+	font-size: calc(18 * var(--u));
+	line-height: calc(26 * var(--u));
+	letter-spacing: var(--track-text);
+	white-space: nowrap;
+}
+
+.cl-field__error[hidden] {
+	display: none;
+}
+
+.cl-field--message {
+	margin-top: calc(55 * var(--u));
+	height: auto;
+	min-height: calc(352 * var(--u));
+}
+
+.cl-field--message textarea {
+	width: 100%;
+	min-height: calc(360 * var(--u));
+	margin-top: calc(-25 * var(--u));
+	font-size: calc(30 * var(--u));
+	line-height: calc(90 * var(--u));
+	letter-spacing: var(--track-ui);
+	resize: none;
+	overflow: hidden;
+	field-sizing: content;
+	background-image: repeating-linear-gradient(
+		to bottom,
+		transparent 0 calc(80 * var(--u)),
+		var(--letter-rule) calc(80 * var(--u)) calc(80 * var(--u) + 1px),
+		transparent calc(80 * var(--u) + 1px) calc(90 * var(--u))
+	);
+	background-attachment: local;
+}
+
+/* The box cannot grow with the letter here, so it scrolls. */
+@supports not (field-sizing: content) {
+	.cl-field--message textarea {
+		overflow-y: auto;
+	}
+}
+
+.cl-field--message textarea::placeholder {
+	opacity: 0.56;
+}
+
+.cl-field__rule {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: calc(55 * var(--u));
+	height: 1px;
+	background: var(--letter-error);
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.cl-field--message textarea[aria-invalid='true'] ~ .cl-field__rule {
+	visibility: visible;
+}
+
+.cl-field--message .cl-field__error {
+	left: 0;
+	top: calc(66 * var(--u));
+}
+
+.cl__signoff {
+	margin-top: calc(36 * var(--u));
+	font-size: calc(32 * var(--u));
+	line-height: calc(42 * var(--u));
+	letter-spacing: var(--track-ui);
+}
+
+.cl-field--line {
+	height: calc(72 * var(--u));
+}
+
+.cl-field[data-field='name'] {
+	margin-top: calc(27 * var(--u));
+}
+
+.cl-field[data-field='email'] {
+	margin-top: calc(4 * var(--u));
+}
+
+.cl-field--line {
+	--in-w: calc(441 * var(--u));
+	--in-h: calc(48 * var(--u));
+	--in-top: 0px;
+	--ext: calc(max(0px, (44px - var(--in-h)) / 2) + 0.5px);
+}
+
+/* Grows the hit area above and below the input, never over it, so clicks still place the caret. */
+.cl-field--line .cl-field__label {
+	overflow: visible;
+	clip-path: none;
+	color: transparent;
+	pointer-events: none;
+	user-select: none;
+}
+
+.cl-field--line .cl-field__label::before,
+.cl-field--line .cl-field__label::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	width: var(--in-w);
+	height: var(--ext);
+	pointer-events: auto;
+}
+
+.cl-field--line .cl-field__label::before {
+	top: calc(var(--in-top) - var(--ext));
+}
+
+.cl-field--line .cl-field__label::after {
+	top: calc(var(--in-top) + var(--in-h));
+}
+
+.cl-field--line input {
+	width: calc(441 * var(--u));
+	height: calc(48 * var(--u));
+	padding-bottom: calc(15 * var(--u));
+	border-bottom: 1px solid var(--letter-rule);
+	font-size: calc(24 * var(--u));
+	line-height: calc(32 * var(--u));
+	letter-spacing: var(--track-text);
+}
+
+.cl-field--line input[aria-invalid='true'] {
+	border-bottom-color: var(--letter-error);
+}
+
+.cl-field--line .cl-field__error {
+	left: calc(465 * var(--u));
+	top: calc(4 * var(--u));
+}
+
+.cl__send {
+	margin-top: calc(35 * var(--u));
+}
+
+/* Takes no room until a challenge needs the visitor. */
+.cl__challenge {
+	scroll-margin-block: 24px;
+}
+
+.cl__challenge[data-active] {
+	margin-top: calc(24 * var(--u));
+}
+
+.cl__no-script {
+	max-width: calc(560 * var(--u));
+	font-size: max(14px, calc(20 * var(--u)));
+	line-height: 1.4;
+}
+
+.cl__privacy {
+	margin-top: calc(28 * var(--u));
+	color: var(--letter-label);
+	font-size: max(13px, calc(16 * var(--u)));
+	line-height: 1.5;
+}
+
+.cl__privacy a {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+	white-space: nowrap;
+}
+
+.cl__action:disabled {
+	color: var(--letter-soft);
+	cursor: default;
+}
+
+.cl__action {
+	display: inline-block;
+	padding-bottom: calc(5 * var(--u));
+	border-bottom: 1px solid var(--letter-ink);
+	font-size: calc(54 * var(--u));
+	line-height: calc(66 * var(--u));
+	letter-spacing: var(--track-display);
+	white-space: nowrap;
+	transition: color var(--link-duration) var(--ease-out);
+}
+
+.cl[data-state='sending'] .cl__action {
+	color: var(--letter-soft);
+	border-bottom-color: var(--letter-rule);
+	cursor: progress;
+}
+
+@media (hover: hover) {
+	.cl__action:hover,
+	.cl__close:hover,
+	.cl__email:hover,
+	.cl-sent button:hover {
+		color: var(--letter-soft);
+	}
+}
+
+.cl__status {
+	position: absolute;
+	left: calc(405 * var(--u));
+	top: auto;
+	margin-top: calc(-46 * var(--u));
+	max-width: calc(560 * var(--u));
+	color: var(--letter-error);
+	font-size: calc(20 * var(--u));
+	line-height: calc(28 * var(--u));
+	letter-spacing: var(--track-text);
+}
+
+/* Only announced; the button already says "Sending…". */
+.cl[data-state='sending'] .cl__status,
+.cl[data-state='empty'] .cl__status,
+.cl[data-state='ready'] .cl__status {
+	position: absolute;
+	left: 0;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.cl[data-state='error'] .cl__status {
+	margin-top: calc(-64 * var(--u));
+	white-space: pre-line;
+	font-size: calc(21 * var(--u));
+	line-height: calc(29 * var(--u));
+}
+
+.cl-sent {
+	margin-top: calc(181 * var(--u));
+	margin-left: calc(-3 * var(--u));
+}
+
+.cl-sent > :not(.cl-sent__title) {
+	margin-left: calc(3 * var(--u));
+}
+
+.cl-sent__title {
+	font-size: calc(64 * var(--u));
+	line-height: calc(74 * var(--u));
+	letter-spacing: var(--track-display);
+}
+
+.cl-sent__title:focus {
+	outline: none;
+}
+
+.cl-sent__thanks,
+.cl-sent__email,
+.cl-sent__signoff {
+	font-size: calc(32 * var(--u));
+	line-height: calc(42 * var(--u));
+	letter-spacing: var(--track-text);
+	overflow-wrap: anywhere;
+}
+
+.cl-sent__thanks {
+	margin-top: calc(45 * var(--u));
+}
+
+.cl-sent__email {
+	color: var(--letter-soft);
+}
+
+.cl-sent__signoff {
+	margin-top: calc(90 * var(--u));
+}
+
+.cl-sent button {
+	position: relative;
+	display: block;
+	text-align: left;
+	transition: color var(--link-duration) var(--ease-out);
+}
+
+.cl-sent__close {
+	margin-top: calc(142 * var(--u));
+	font-size: calc(48 * var(--u));
+	line-height: calc(62 * var(--u));
+	letter-spacing: var(--track-display);
+}
+
+.cl-sent__again {
+	margin-top: calc(22 * var(--u));
+	color: var(--letter-soft);
+	font-size: calc(22 * var(--u));
+	line-height: calc(32 * var(--u));
+	letter-spacing: var(--track-text);
+}
+
+@container contact-letter (max-width: 719.98px) {
+	.cl__paper {
+		--u: calc(100cqi / 366);
+		min-height: calc(1320 * var(--u));
+		padding: calc(232 * var(--u)) calc(20 * var(--u)) calc(100 * var(--u));
+	}
+
+	.cl[data-state='sent'] .cl__paper {
+		min-height: calc(1050 * var(--u));
+	}
+
+	.cl__brand {
+		left: calc(20 * var(--u));
+		top: calc(24 * var(--u));
+		font-size: calc(25.92 * var(--u));
+		line-height: calc(30.24 * var(--u));
+	}
+
+	.cl__email,
+	.cl__place,
+	.cl__close {
+		font-size: calc(14.4 * var(--u));
+		line-height: calc(18.72 * var(--u));
+	}
+
+	.cl__email {
+		left: calc(98 * var(--u));
+		top: calc(26.88 * var(--u));
+	}
+
+	.cl__place {
+		left: calc(98 * var(--u));
+		top: calc(48 * var(--u));
+	}
+
+	.cl__close {
+		left: calc(292 * var(--u));
+		top: calc(26 * var(--u));
+	}
+
+	.cl__postmark {
+		left: calc(246 * var(--u));
+		top: calc(94 * var(--u));
+		width: calc(120 * var(--u));
+		height: calc(102.85 * var(--u));
+	}
+
+	/* Capped, or the mobile size would outgrow the desktop one just below 720 px. */
+	.cl__salutation {
+		--line: min(calc(52 * var(--u)), calc(110 * 720px / 1050));
+		left: calc(18 * var(--u));
+		/* Two lines stay centred on the place of one. */
+		top: calc(118 * var(--u) + var(--line) / 2);
+		max-width: calc(222 * var(--u));
+		font-size: min(calc(46 * var(--u)), calc(100 * 720px / 1050));
+		line-height: var(--line);
+		white-space: normal;
+		transform: translateY(-50%);
+	}
+
+	.cl__legend {
+		font-size: calc(23.04 * var(--u));
+		line-height: calc(28.8 * var(--u));
+	}
+
+	.cl__options {
+		margin-top: calc(16 * var(--u));
+	}
+
+	.cl__option {
+		width: calc(244 * var(--u));
+		height: max(44px, calc(44 * var(--u)));
+		padding-top: calc(10 * var(--u));
+		padding-left: calc(26 * var(--u));
+		font-size: calc(16 * var(--u));
+		line-height: calc(24 * var(--u));
+	}
+
+	.cl__option input {
+		top: calc(16.2 * var(--u));
+		width: calc(11.52 * var(--u));
+		height: calc(11.52 * var(--u));
+		border-width: max(1px, calc(0.936 * var(--u)));
+	}
+
+	.cl-field__label {
+		top: 0;
+		left: 0;
+		width: auto;
+		height: auto;
+		overflow: visible;
+		clip-path: none;
+		color: var(--letter-label);
+		font-size: calc(14 * var(--u));
+		line-height: calc(20 * var(--u));
+	}
+
+	.cl-field ::placeholder {
+		color: transparent;
+	}
+
+	.cl-field__error {
+		font-size: calc(14 * var(--u));
+		line-height: calc(20 * var(--u));
+	}
+
+	.cl-field--message {
+		margin-top: calc(51.6 * var(--u));
+		min-height: calc(284 * var(--u));
+	}
+
+	.cl-field--message textarea {
+		min-height: calc(260.2 * var(--u));
+		margin-top: calc(10 * var(--u));
+		padding-top: calc(0.8 * var(--u));
+		font-size: max(16px, calc(17 * var(--u)));
+		line-height: calc(64.8 * var(--u));
+		background-clip: content-box;
+		background-origin: content-box;
+		background-image: repeating-linear-gradient(
+			to bottom,
+			transparent 0 calc(64.8 * var(--u) - 1px),
+			var(--letter-rule) calc(64.8 * var(--u) - 1px) calc(64.8 * var(--u))
+		);
+	}
+
+	.cl-field__rule {
+		top: calc(74.6 * var(--u));
+	}
+
+	.cl-field--message .cl-field__error {
+		top: calc(82 * var(--u));
+	}
+
+	.cl__signoff {
+		margin-top: calc(37.92 * var(--u));
+		font-size: calc(23.04 * var(--u));
+		line-height: calc(30.24 * var(--u));
+	}
+
+	.cl-field--line {
+		--in-w: calc(100cqi - 40 * var(--u));
+		--in-h: calc(34.84 * var(--u));
+		--in-top: calc(28 * var(--u));
+		height: calc(92 * var(--u));
+	}
+
+	.cl-field--line .cl-field__label {
+		color: var(--letter-label);
+		pointer-events: auto;
+		user-select: auto;
+	}
+
+	.cl-field[data-field='name'] {
+		margin-top: calc(31.44 * var(--u));
+	}
+
+	.cl-field[data-field='email'] {
+		margin-top: calc(14.88 * var(--u));
+	}
+
+	.cl-field--line input {
+		width: 100%;
+		height: calc(34.84 * var(--u));
+		margin-top: calc(28 * var(--u));
+		padding-bottom: calc(10.8 * var(--u));
+		font-size: max(16px, calc(17.28 * var(--u)));
+		line-height: calc(23.04 * var(--u));
+	}
+
+	.cl-field--line .cl-field__error {
+		left: 0;
+		top: calc(68 * var(--u));
+	}
+
+	.cl__send {
+		margin-top: calc(34.16 * var(--u));
+	}
+
+	.cl__action {
+		padding-bottom: calc(6.48 * var(--u));
+		font-size: calc(38.88 * var(--u));
+		line-height: calc(47.52 * var(--u));
+	}
+
+	.cl__status,
+	.cl[data-state='error'] .cl__status {
+		position: static;
+		margin-top: calc(15.28 * var(--u));
+		max-width: none;
+		font-size: calc(14 * var(--u));
+		line-height: calc(19 * var(--u));
+	}
+
+	.cl-sent {
+		margin-top: calc(48 * var(--u));
+		margin-left: 0;
+	}
+
+	.cl-sent > :not(.cl-sent__title) {
+		margin-left: 0;
+	}
+
+	.cl-sent__title {
+		font-size: calc(30 * var(--u));
+		line-height: calc(37 * var(--u));
+	}
+
+	.cl-sent__thanks {
+		margin-top: calc(37 * var(--u));
+		font-size: calc(17 * var(--u));
+		line-height: calc(24 * var(--u));
+	}
+
+	.cl-sent__email {
+		margin-top: calc(10 * var(--u));
+		font-size: calc(18 * var(--u));
+		line-height: calc(25 * var(--u));
+	}
+
+	.cl-sent__signoff {
+		margin-top: calc(73 * var(--u));
+		font-size: calc(21 * var(--u));
+		line-height: calc(28 * var(--u));
+	}
+
+	.cl-sent__close {
+		margin-top: calc(198 * var(--u));
+		font-size: calc(30 * var(--u));
+		line-height: calc(37 * var(--u));
+	}
+
+	.cl-sent__again {
+		margin-top: calc(33 * var(--u));
+		font-size: calc(16 * var(--u));
+		line-height: calc(23 * var(--u));
+	}
+}
+
+@media (pointer: coarse) {
+	.cl__option {
+		height: max(44px, calc(36 * var(--u)));
+	}
+}

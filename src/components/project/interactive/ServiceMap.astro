@@ -1,0 +1,68 @@
+---
+// The orbit runs in CSS, so it works without JS. Screen readers get a list instead of the labels.
+import type { CollectionEntry } from 'astro:content';
+import '../../../styles/project-interactive.css';
+
+type Hero = NonNullable<CollectionEntry<'projects'>['data']['hero']>;
+
+interface Props {
+	map: Extract<Hero, { type: 'service-map' }>;
+}
+
+const { map } = Astro.props;
+const { wordmark, hardware, host, services, animation } = map;
+
+// Ring radius in % of the map width.
+const rings = [14.63, 23.185, 33.315, 43.485];
+const poses = [
+	{ angle: -134.7, label: 'above' },
+	{ angle: 16.04, label: 'below' },
+	{ angle: 123.76, label: 'below' },
+	{ angle: -52.71, label: 'below' },
+] as const;
+---
+
+<project-service-map class="service-map" style={`--period: ${animation.periodSeconds}s`}>
+	<div class="service-map__canvas">
+		<p class="service-map__mark">
+			<span class="service-map__primary">
+				{wordmark.primary}
+				<span class="service-map__dot">{wordmark.dot}</span>
+			</span>
+			<span class="service-map__secondary">{wordmark.secondary}</span>
+		</p>
+		<p class="service-map__hardware">{hardware}</p>
+		<div class="service-map__orbit" aria-hidden="true">
+			<svg class="service-map__rings" viewBox="0 0 100 100" focusable="false">
+				{rings.map((r) => (
+					<circle cx="50" cy="50" r={r} />
+				))}
+			</svg>
+			<span class="service-map__host">{host}</span>
+			{services.map((name, i) => {
+				const pose = poses[i % poses.length];
+				return (
+					<span class="service-map__arm" style={`--a: ${pose.angle}deg; --r: ${rings[i % rings.length]}`}>
+						<span class="service-map__spin">
+							<span class="service-map__satellite">
+								<span class:list={['service-map__upright', `service-map__upright--${pose.label}`]}>
+									<span class="service-map__point" />
+									<span class="service-map__label">{name}</span>
+								</span>
+							</span>
+						</span>
+					</span>
+				);
+			})}
+		</div>
+		<ul class="visually-hidden" aria-label={animation.alt}>
+			{services.map((name) => (
+				<li>{name}</li>
+			))}
+		</ul>
+	</div>
+</project-service-map>
+
+<script>
+	import '../client';
+</script>

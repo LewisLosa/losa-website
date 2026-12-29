@@ -1,0 +1,339 @@
+.collection {
+	padding-top: 20px;
+}
+
+.collection__heading {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+	margin: 0;
+	font-weight: 500;
+}
+
+.collection__title {
+	color: var(--ink);
+	font-size: 62px;
+	line-height: 68px;
+	letter-spacing: var(--track-display);
+}
+
+.collection__count {
+	padding-top: 17px;
+	color: var(--muted);
+	font-weight: 400;
+	font-size: 20px;
+	line-height: 28px;
+	letter-spacing: var(--track-text);
+	white-space: nowrap;
+}
+
+.collection__body {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	padding-top: 36px;
+}
+
+.collection__toolbar {
+	display: flex;
+	flex-direction: column;
+	font-size: 17px;
+	line-height: 44px;
+	letter-spacing: var(--track-text);
+	white-space: nowrap;
+}
+
+.collection__group {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: 22px;
+}
+
+.collection__option {
+	position: relative;
+	display: inline-block;
+	min-height: 44px;
+	color: var(--muted);
+	text-decoration: none;
+	transition: color var(--link-duration) var(--ease-out);
+}
+
+/* "All" and "Grid" are narrower than 44 px. */
+.collection__option::after {
+	content: '';
+	position: absolute;
+	inset: 0 min(0px, calc((100% - 44px) / 2));
+}
+
+.collection__option[aria-current='true'] {
+	color: var(--ink);
+	text-decoration: underline;
+	text-decoration-thickness: from-font;
+	text-underline-position: from-font;
+}
+
+@media (hover: hover) {
+	.collection__option:hover {
+		color: var(--ink);
+	}
+}
+
+.collection__index {
+	border-bottom: 1px solid var(--rule);
+}
+
+.index-row {
+	display: grid;
+	grid-template-columns: 52px minmax(0, 1fr) 22px;
+	grid-template-areas:
+		'year title arrow'
+		'year type arrow';
+	column-gap: 10px;
+	row-gap: 10px;
+	align-items: start;
+	padding-block: 24px;
+	/* Drawn inside the row, so it adds no height. */
+	box-shadow: inset 0 1px 0 var(--rule);
+	color: var(--ink);
+	text-decoration: none;
+}
+
+.index-row__year {
+	grid-area: year;
+	padding-top: 3px;
+	color: var(--muted);
+	font-size: 15px;
+	line-height: 24px;
+	letter-spacing: var(--track-text);
+	white-space: nowrap;
+}
+
+/* Invisible, but still read out with the row. */
+.index-row__year--repeat {
+	color: transparent;
+}
+
+.index-row__entry {
+	grid-area: title;
+	min-width: 0;
+}
+
+.index-row__title {
+	display: block;
+	font-size: 24px;
+	line-height: 30px;
+	letter-spacing: var(--track-ui);
+	overflow-wrap: anywhere;
+}
+
+.index-row__type {
+	grid-area: type;
+	min-width: 0;
+	color: var(--muted);
+	font-size: 16px;
+	line-height: 23px;
+	letter-spacing: var(--track-text);
+}
+
+.index-row__arrow {
+	grid-area: arrow;
+	color: var(--muted);
+	font-size: 22px;
+	line-height: 26px;
+	letter-spacing: var(--track-text);
+	transition: color var(--link-duration) var(--ease-out);
+}
+
+.index-row:hover .index-row__arrow,
+.index-row:focus-visible .index-row__arrow {
+	color: var(--text);
+}
+
+.index-row:focus-visible {
+	outline-offset: 2px;
+}
+
+.collection__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 32px;
+}
+
+.collection__grid > li:nth-child(2n + 3) {
+	margin-top: 12px;
+}
+
+.collection [hidden] {
+	display: none !important;
+}
+
+@media (min-width: 768px) {
+	.collection__heading {
+		margin-inline-start: -7px;
+	}
+
+	.collection__body {
+		gap: 48px;
+		padding-top: 84px;
+	}
+
+	.collection__title {
+		font-size: 84px;
+		line-height: 92px;
+	}
+
+	.collection__count {
+		font-size: 32px;
+		line-height: 40px;
+	}
+
+	.collection__toolbar {
+		flex-direction: row;
+		justify-content: space-between;
+		gap: 24px;
+		font-size: 22px;
+	}
+
+	.collection__group--filter {
+		column-gap: 32px;
+	}
+
+	.collection__group--view {
+		column-gap: 25px;
+	}
+
+	.index-row {
+		grid-template-columns: 96px minmax(0, 1fr) 150px 18px;
+		grid-template-areas: 'year title type arrow';
+		column-gap: 0;
+		min-height: 100px;
+		padding-block: 0;
+	}
+
+	.index-row__year {
+		padding-top: 33px;
+		font-size: 26px;
+		line-height: 34px;
+	}
+
+	.index-row__entry {
+		padding-block: 30px;
+	}
+
+	.index-row__title {
+		font-size: 32px;
+		line-height: 40px;
+	}
+
+	.index-row__type {
+		padding: 37px 16px 0 0;
+		font-size: 18px;
+		line-height: 26px;
+		white-space: nowrap;
+	}
+
+	.index-row__arrow {
+		padding-top: 33px;
+		font-size: 26px;
+		line-height: 34px;
+	}
+
+	.collection__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 48px 24px;
+	}
+
+	.collection__grid > li:nth-child(2n + 3) {
+		margin-top: 0;
+	}
+}
+
+@media (min-width: 1024px) {
+	.collection__title {
+		font-size: 100px;
+		line-height: 108px;
+	}
+
+	.collection__grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 1280px) {
+	.collection__title {
+		font-size: 124px;
+		line-height: 128px;
+	}
+
+	.index-row {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 743.333px) minmax(0, 1fr) 106.667px 18px;
+		grid-template-areas: 'year title type . arrow';
+	}
+
+	.index-row__entry {
+		padding-block: 27px;
+	}
+
+	.index-row__title {
+		font-size: 36px;
+		line-height: 46px;
+	}
+
+	.index-row__type {
+		font-size: 20px;
+	}
+}
+
+/* Follows the pointer (src/lib/index-preview.ts); not rendered until the script arms it. */
+.index-preview {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 20;
+	display: none;
+	width: clamp(280px, 18.75vw, 360px);
+	aspect-ratio: 379 / 233;
+	pointer-events: none;
+	will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.index-preview[data-armed] {
+		display: block;
+	}
+}
+
+.index-preview__frame {
+	position: relative;
+	height: 100%;
+	overflow: hidden;
+	background: var(--media);
+	opacity: 0;
+	transform: scale(0.94);
+	transition:
+		opacity 300ms var(--ease-out),
+		transform 300ms var(--ease-out);
+}
+
+.index-preview[data-state='visible'] .index-preview__frame {
+	opacity: 1;
+	transform: none;
+}
+
+.index-preview__item {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	transition: opacity 300ms var(--ease-out);
+}
+
+.index-preview__item.is-active {
+	opacity: 1;
+}
+
+.index-preview__item :is(picture, img) {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}

@@ -1,0 +1,21 @@
+---
+import type { RichLine } from '../data/home';
+
+interface Props {
+	lines: readonly RichLine[];
+}
+
+const { lines } = Astro.props;
+---
+
+{lines.map((line) => (
+	<span class="rich-line">
+		{line.map((segment) => (segment.muted ? <span class="muted">{segment.text}</span> : segment.text))}
+	</span>
+))}
+
+<style>
+	.rich-line {
+		display: block;
+	}
+</style>

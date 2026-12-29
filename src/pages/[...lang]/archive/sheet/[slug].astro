@@ -1,0 +1,40 @@
+---
+// The sheet loader reads the fragment from the template; direct visits redirect to the Archive entry.
+import type { CollectionEntry } from 'astro:content';
+import ProjectDetail from '../../../../components/project/ProjectDetail.astro';
+import { projectsIn } from '../../../../lib/content';
+import { langOf, langParam, langs, localize } from '../../../../lib/i18n';
+
+export async function getStaticPaths() {
+	const all = await Promise.all(
+		langs.map(async (lang) =>
+			(await projectsIn(lang)).map((entry) => ({
+				params: { lang: langParam(lang), slug: entry.id },
+				props: { entry },
+			})),
+		),
+	);
+	return all.flat();
+}
+
+const { entry } = Astro.props as { entry: CollectionEntry<'projects'> };
+const lang = langOf(Astro.url.pathname);
+const target = localize(lang, `/archive/${entry.id}/`);
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex" />
+		<meta http-equiv="refresh" content={`0; url=${target}`} />
+		<link rel="canonical" href={new URL(target, Astro.site)} />
+		<title>{entry.data.title}</title>
+	</head>
+	<body>
+		<a href={target}>{entry.data.title}</a>
+		<template data-sheet-fragment>
+			<ProjectDetail project={entry} context="sheet" />
+		</template>
+	</body>
+</html>

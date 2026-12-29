@@ -1,0 +1,303 @@
+---
+// Inline in the head because `pagereveal` fires before any module script.
+---
+
+<style is:inline>
+	@media (prefers-reduced-motion: no-preference) {
+		@view-transition {
+			navigation: auto;
+		}
+	}
+</style>
+<link rel="expect" href="#main" blocking="render" />
+<script is:inline>
+	(() => {
+		const PARTS = ['title', 'year', 'type'];
+		const KEY = 'losa:morph';
+		const DURATION = 750;
+		const STEPS = 48; // keyframes per word
+		const BLUR = 0.02; // part of the text height
+		const FADE = 140; // ms, for words scrolled out of view
+		const COLOUR = [0.04, 0.3];
+		const COVER_SWAP = { grow: [0, 0.15], shrink: [0.125, 0.6] };
+		const COVER_BLUR = 4; // px on screen
+		const COVER_PEAK = 0.075;
+		const COVER_CLEAR = 0.6;
+		const COVER_WAIT = 400; // ms
+		const root = document.documentElement;
+		let named = [];
+		let cover = null;
+		let seen = false; // restored from the back/forward cache
+
+		const parse = (path) => path.match(/^(?:\/tr)?\/(projects|writing)\/(?:([^/]+)\/?)?$/);
+		const setCover = (el) => {
+			if (cover) cover.style.viewTransitionName = cover.style.viewTransitionClass = '';
+			cover = el;
+			if (!el) return;
+			el.style.viewTransitionName = 'morph-cover';
+			el.style.viewTransitionClass = 'morph-cover';
+		};
+		const clearNames = () => {
+			setCover(null);
+			for (const span of named) {
+				const parent = span.parentNode;
+				span.replaceWith(...span.childNodes);
+				parent?.normalize();
+			}
+			named = [];
+		};
+		const inView = (el) => {
+			const box = el.getBoundingClientRect();
+			return box.height > 0 && box.bottom > 0 && box.top < innerHeight;
+		};
+		const findLink = (there) =>
+			[...document.querySelectorAll(`main a[href="${there[0]}"]`)].find((el) => el.getClientRects().length);
+		const findParts = (here, there) => {
+			const link = here[2] ? null : findLink(there);
+			const scope = here[2] ? document.querySelector('main') : link;
+			const found = {};
+			for (const part of PARTS) {
+				const query = `[data-morph="${part}"]:not(.index-row__year--repeat)`;
+				let el = scope?.querySelector(query);
+				// The year prints once per group: take it from the row above that shows it.
+				for (let row = link?.closest('li'); part === 'year' && !el && row; row = row.previousElementSibling) {
+					if (!row.hidden) el = row.querySelector(query);
+				}
+				if (el && inView(el)) found[part] = el;
+			}
+			return found;
+		};
+		const findCover = (here, there) => {
+			const el = here[2]
+				? document.querySelector('main .project__hero > :first-child')
+				: (findLink(there)?.querySelector('.project-card__cover') ??
+					document
+						.querySelector(
+							`[data-index-preview][data-state="visible"] .index-preview__item.is-active[data-slug="${there[2]}"]`,
+						)
+						?.closest('.index-preview__frame'));
+			return el && inView(el) ? el : null;
+		};
+		const splitWords = (el) => {
+			const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, (node) =>
+				node.data.trim() && !node.parentElement.closest('[aria-hidden="true"]')
+					? NodeFilter.FILTER_ACCEPT
+					: NodeFilter.FILTER_REJECT,
+			);
+			const texts = [];
+			while (walker.nextNode()) texts.push(walker.currentNode);
+			const spans = [];
+			for (const text of texts) {
+				const pieces = text.data.split(/(\s+)/).map((piece) => {
+					if (!piece.trim()) return piece;
+					const span = document.createElement('span');
+					span.textContent = piece;
+					spans.push(span);
+					return span;
+				});
+				text.replaceWith(...pieces);
+			}
+			named.push(...spans);
+			return spans;
+		};
+		// Skip rolling, truncated or mid-word-wrapped text.
+		const splitParts = (found) => {
+			const words = {};
+			for (const [part, el] of Object.entries(found)) {
+				if (el.dataset.menuRolling !== undefined) continue;
+				if (getComputedStyle(el).overflowX === 'hidden' && el.scrollWidth > el.clientWidth) continue;
+				const spans = splitWords(el);
+				if (spans.some((span) => span.getClientRects().length !== 1)) continue;
+				words[part] = spans.map((span) => {
+					const { x, y, width: w, height: h } = span.getBoundingClientRect();
+					return { span, text: span.textContent, x, y, w, h };
+				});
+			}
+			return words;
+		};
+		const nameWords = (words) => {
+			for (const [part, list] of Object.entries(words)) {
+				list.forEach(({ span }, i) => {
+					span.style.viewTransitionName = `morph-${part}-${i}`;
+					span.style.viewTransitionClass = 'morph';
+				});
+			}
+		};
+
+		const mix = (a, b, t) => a + (b - a) * t;
+		const smooth = (t) => t * t * (3 - 2 * t);
+		const easeOut = (t) => 1 - (1 - t) ** 4;
+		const during = ([from, to], t) => smooth(Math.min(1, Math.max(0, (t - from) / (to - from))));
+
+		function move(part, old, now, scrolled) {
+			const [a, b] = [old[0], now[0]];
+			const k = a.h / b.h;
+			now.forEach((to, i) => {
+				const from = old[i];
+				const pseudo = (name) => `::view-transition-${name}(morph-${part}-${i})`;
+				const play = (name, frames, options) =>
+					root.animate(frames, { duration: DURATION, fill: 'both', ...options, pseudoElement: pseudo(name) });
+				const rest = getComputedStyle(root, pseudo('group')).transform;
+				const transform = Array.from({ length: STEPS + 1 }, (_, step) => {
+					const t = step / STEPS;
+					const travel = easeOut(t);
+					const scale = mix(k, 1, travel);
+					const x = mix(a.x, b.x, travel) + scale * mix((from.x - a.x) / k, to.x - b.x, travel);
+					const y = mix(a.y, b.y, travel) + scale * mix((from.y - a.y) / k, to.y - b.y, travel);
+					const stretch = mix(from.w / k / to.w, 1, travel);
+					return `translate(${x - to.x}px, ${y - to.y + scrolled}px) ${rest} scale(${scale * stretch}, ${scale})`;
+				});
+				const blur = Array.from({ length: STEPS + 1 }, (_, step) => {
+					const t = step / STEPS;
+					return `blur(${BLUR * to.h * during([0, 0.12], t) * (1 - during([0.12, 0.6], t))}px)`;
+				});
+				to.motion = play('group', { transform, filter: blur });
+				to.fade = (out) => play('group', { opacity: out ? [1, 0] : [0, 1] }, { duration: FADE });
+				const swap = { duration: DURATION * (COLOUR[1] - COLOUR[0]), delay: DURATION * COLOUR[0] };
+				play('old', { opacity: [1, 0] }, swap);
+				play('new', { opacity: [0, 1] }, swap);
+			});
+		}
+
+		// Scales by transform alone: animating the box size lays it out again on every frame.
+		function moveCover(el, old, now, scrolled) {
+			const play = (name, frames, options) =>
+				root.animate(frames, {
+					duration: DURATION,
+					fill: 'both',
+					...options,
+					pseudoElement: `::view-transition-${name}(morph-cover)`,
+				});
+			const fit = Math.max(now.width / old.width, now.height / old.height);
+			const dx = old.x + old.width / 2 - now.x - now.width / 2;
+			const dy = old.y + old.height / 2 - now.y - now.height / 2;
+			const cutX = (old.width * fit - now.width) / 2;
+			const cutY = (old.height * fit - now.height) / 2;
+			const rest = getComputedStyle(root, '::view-transition-group(morph-cover)').transform;
+			const scaleAt = (t) => mix(1, 1 / fit, 1 - easeOut(Math.min(1, t)));
+			const steps = Array.from({ length: STEPS + 1 }, (_, step) => {
+				const t = step / STEPS;
+				const left = 1 - easeOut(t);
+				return { t, left, scale: scaleAt(t) };
+			});
+			const motion = play('group', {
+				transform: steps.map(
+					({ left, scale }) => `translate(${dx * left}px, ${dy * left + scrolled}px) ${rest} scale(${scale})`,
+				),
+			});
+			play('group', { clipPath: steps.map(({ left }) => `inset(${-cutY * left}px ${-cutX * left}px)`) });
+			// Divided by the scale, so the blur looks the same in both directions.
+			const blur = (t, part = 1) => `blur(${(COVER_BLUR * Math.min(1, t / COVER_PEAK) * part) / scaleAt(t)}px)`;
+			play('image-pair', { filter: steps.map(({ t }) => blur(t)) });
+			const [from, to] = COVER_SWAP[fit < 1 ? 'shrink' : 'grow'];
+			const hidden = play('new', { opacity: [0, 0] }, { duration: DURATION + COVER_WAIT });
+			const started = performance.now();
+			void whenLoaded(el).then(() => {
+				const elapsed = (performance.now() - started) / DURATION;
+				const begin = Math.max(from, elapsed);
+				const delay = (begin - elapsed) * DURATION;
+				const clearing = Array.from({ length: STEPS + 1 }, (_, step) => {
+					const t = mix(from, COVER_CLEAR, step / STEPS);
+					return blur(t + begin - from, 1 - during([(from + to) / 2, COVER_CLEAR], t));
+				});
+				play('new', { opacity: [0, 1] }, { delay, duration: (to - from) * DURATION });
+				play(
+					'image-pair',
+					{ filter: clearing },
+					{ delay, duration: (COVER_CLEAR - from) * DURATION, fill: 'forwards' },
+				);
+				hidden.cancel();
+			});
+			const fade = (out) => play('group', { opacity: out ? [1, 0] : [0, 1] }, { duration: FADE });
+			return { span: el, motion, fade };
+		}
+		async function whenLoaded(el) {
+			const img = el.querySelector('.is-active img') ?? el.querySelector('img');
+			if (!img || img.complete) return;
+			await Promise.race([
+				img.decode().catch(() => {}),
+				new Promise((resolve) => setTimeout(resolve, DURATION + COVER_WAIT - 50)),
+			]);
+		}
+
+		function follow(list, startY, transition) {
+			let running = list.length > 0;
+			let shift = 0;
+			const tick = () => {
+				if (!running) return;
+				const next = (startY - scrollY) * easeOut(list[0].motion.effect.getComputedTiming().progress ?? 1);
+				if (next !== shift) root.style.setProperty('--morph-scroll', `${(shift = next)}px`);
+				for (const word of list) {
+					const out = !inView(word.span);
+					if (out !== (word.out ?? false)) word.fade((word.out = out));
+				}
+				requestAnimationFrame(tick);
+			};
+			tick();
+			transition.finished.finally(() => {
+				running = false;
+				root.style.removeProperty('--morph-scroll');
+			});
+		}
+
+		addEventListener('pageswap', (event) => {
+			if (!event.viewTransition) return;
+			clearNames();
+			sessionStorage.removeItem(KEY);
+			const url = event.activation?.entry?.url;
+			const from = parse(location.pathname);
+			const to = url ? parse(new URL(url).pathname) : null;
+			const busy =
+				window.top !== window || root.classList.contains('is-menu-open') || document.querySelector('dialog[open]');
+			if (busy || !from || !to || from[1] !== to[1] || (!from[2] && !to[2])) {
+				event.viewTransition.ready.catch(() => {}); // Safari reports the skip as an error
+				event.viewTransition.skipTransition();
+				return;
+			}
+			if (from[2] && to[2]) return; // next project or essay: fade only
+			const words = splitParts(findParts(from, to));
+			const shared = findCover(from, to);
+			sessionStorage.setItem(
+				KEY,
+				JSON.stringify({ from: from[0], to: to[0], old: words, cover: shared?.getBoundingClientRect() }),
+			);
+			nameWords(words);
+			setCover(shared);
+		});
+
+		addEventListener('pagereveal', async (event) => {
+			clearNames();
+			const transition = event.viewTransition;
+			if (!transition) return;
+			const saved = JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
+			sessionStorage.removeItem(KEY);
+			if (saved?.to !== location.pathname) return;
+			const here = parse(location.pathname);
+			// Filter and view are applied after this point: fade only.
+			if (!here[2] && location.search && !seen) return;
+			const same = (a, b) => a?.length === b.length && a.every((word, i) => word.text === b[i].text);
+			const words = Object.fromEntries(
+				Object.entries(splitParts(findParts(here, parse(saved.from)))).filter(([part, list]) =>
+					same(saved.old[part], list),
+				),
+			);
+			const startY = scrollY;
+			const shared = saved.cover ? findCover(here, parse(saved.from)) : null;
+			nameWords(words);
+			const box = shared?.getBoundingClientRect();
+			setCover(shared);
+			transition.finished.finally(clearNames);
+			try {
+				await transition.ready;
+			} catch {
+				return; // skipped by the browser
+			}
+			for (const [part, list] of Object.entries(words)) move(part, saved.old[part], list, scrollY - startY);
+			const moving = Object.values(words).flat();
+			if (shared) moving.push(moveCover(shared, saved.cover, box, scrollY - startY));
+			follow(moving, startY, transition);
+		});
+
+		addEventListener('pagehide', () => (seen = true));
+	})();
+</script>

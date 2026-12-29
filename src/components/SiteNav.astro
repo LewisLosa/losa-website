@@ -1,0 +1,105 @@
+---
+// Modelled on brandonyasin.com.
+import { brand, contactLabel, currentNav, navFor } from '../data/site';
+import { ui } from '../data/ui';
+import { langOf, localize } from '../lib/i18n';
+import '../styles/site-nav.css';
+
+const lang = langOf(Astro.url.pathname);
+const t = ui[lang];
+const nav = navFor(lang);
+const home = localize(lang, '/');
+const current = currentNav(nav, Astro.url.pathname);
+const tiles = nav.filter((item) => item !== current);
+const isHome = Astro.url.pathname === home;
+---
+
+<div class="site-shell" data-site-shell>
+	<header class="site-header">
+		<div class="site-header__grid page">
+			<a class="site-header__brand touch" href={home} data-menu-home aria-current={isHome ? 'page' : undefined}>
+				{brand}
+			</a>
+			<ul class="site-header__nav" role="list">
+				<li>
+					<button
+						class="site-header__link site-header__menu touch"
+						type="button"
+						aria-expanded="false"
+						aria-controls="site-menu"
+						data-menu-toggle
+						data-roll
+					>
+						<span class="link-inner">
+							<span>{t.menu}</span>
+							<span aria-hidden="true">{t.menu}</span>
+						</span>
+					</button>
+				</li>
+				<li>
+					<a
+						class="site-header__link site-header__contact touch"
+						href={localize(lang, '/contact/')}
+						data-overlay="contact"
+						data-roll
+					>
+						<span class="link-inner">
+							<span>{contactLabel[lang]}</span>
+							<span aria-hidden="true">{contactLabel[lang]}</span>
+						</span>
+					</a>
+				</li>
+			</ul>
+		</div>
+		<noscript>
+			<nav class="site-header__fallback page" aria-label={t.mainNav}>
+				<ul role="list">
+					{nav.map((item) => (
+						<li>
+							<a href={item.href} aria-current={item === current ? 'page' : undefined}>
+								{item.label}
+							</a>
+						</li>
+					))}
+				</ul>
+			</nav>
+		</noscript>
+	</header>
+	{current && (
+		<div class="menu-title menu-title--page" aria-hidden="true">
+			<span data-menu-title>{current.label}</span>
+		</div>
+	)}
+	<slot />
+</div>
+
+<div class="site-menu" id="site-menu" role="dialog" aria-modal="true" aria-label={t.menu} tabindex="-1" data-site-menu>
+	{current && (
+		<div
+			class="site-menu__card site-menu__current"
+			role="link"
+			aria-label={t.currentPage(current.label)}
+			aria-current="page"
+			tabindex="-1"
+			data-menu-current
+		/>
+	)}
+	{tiles.map((item) => (
+		<div
+			class="site-menu__card site-menu__tile"
+			role="link"
+			aria-label={item.label}
+			tabindex="-1"
+			data-menu-tile
+			data-href={item.href}
+		>
+			<div class="menu-title" aria-hidden="true">
+				<span data-menu-title>{item.label}</span>
+			</div>
+		</div>
+	))}
+</div>
+
+<script>
+	import '../lib/site-menu';
+</script>

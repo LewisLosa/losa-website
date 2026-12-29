@@ -1,0 +1,158 @@
+---
+// Filters and views are real links, so they work without JS; with JS the list updates in place.
+import type { CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import ProjectCard from '../ProjectCard.astro';
+import { collectionText, formatCount } from '../../data/collections';
+import { ui } from '../../data/ui';
+import { langOf } from '../../lib/i18n';
+import '../../styles/collection.css';
+
+interface Props {
+	title: string;
+	base: string;
+	entries: CollectionEntry<'projects'>[];
+	hrefs: string[];
+	preview?: boolean;
+}
+
+const { title, base, entries, hrefs, preview = false } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const t = ui[lang];
+const { filters, views } = collectionText[lang];
+const query = (filter: string, view: string) => {
+	const params = new URLSearchParams();
+	if (filter !== 'all') params.set('filter', filter);
+	if (view !== 'index') params.set('view', view);
+	const qs = params.toString();
+	return qs ? `${base}?${qs}` : base;
+};
+const headingId = `${title.toLowerCase()}-heading`;
+// `sizes` cannot use CSS variables; margins as in ProjectCard.
+const gridSizes =
+	'(min-width: 1920px) 570.67px, (min-width: 1280px) calc(30vw - 5.33px), (min-width: 1024px) calc(29.1667vw + 5.33px), (min-width: 768px) calc(46.875vw - 12px), (min-width: 390px) calc(98.4127vw - 35.81px), calc(85.7143vw + 13.71px)';
+// Same width as .index-preview in collection.css.
+const previewSizes = 'clamp(280px, 18.75vw, 360px)';
+---
+
+<section class="collection page" aria-labelledby={headingId} data-collection data-base={base}>
+	<h1 class="collection__heading" id={headingId} data-menu-heading>
+		<span class="collection__title" data-intro-title>
+			{title}
+		</span>
+		<span class="collection__count">
+			<span class="roll-block" data-collection-count data-menu-roll>
+				{formatCount(entries.length)}
+			</span>
+		</span>
+	</h1>
+
+	<div class="collection__body">
+		<div class="collection__toolbar">
+			<nav class="collection__group collection__group--filter" aria-label={t.filter}>
+				{filters.map((f) => (
+					<a
+						class="collection__option"
+						href={query(f.value, 'index')}
+						data-filter={f.value}
+						aria-current={f.value === 'all' ? 'true' : undefined}
+					>
+						{f.label}
+					</a>
+				))}
+			</nav>
+			<nav class="collection__group collection__group--view" aria-label={t.view}>
+				{views.map((v) => (
+					<a
+						class="collection__option"
+						href={query('all', v.value)}
+						data-view={v.value}
+						aria-current={v.value === 'index' ? 'true' : undefined}
+					>
+						{v.label}
+					</a>
+				))}
+			</nav>
+		</div>
+
+		<p class="visually-hidden" role="status" aria-live="polite" data-collection-status></p>
+
+		<ul class="collection__index" role="list" data-collection-list="index">
+			{entries.map((entry, i) => (
+				<li data-category={entry.data.category} data-year={entry.data.year}>
+					<a class="index-row" href={hrefs[i]} data-slug={entry.id}>
+						{/* Repeated years stay for screen readers. */}
+						<span
+							class:list={[
+								'index-row__year',
+								{ 'index-row__year--repeat': entries[i - 1]?.data.year === entry.data.year },
+							]}
+							data-year-label
+							data-morph="year"
+						>
+							{entry.data.year}
+						</span>
+						<span class="index-row__entry">
+							<span class="index-row__title" data-morph="title">
+								{entry.data.title}
+							</span>
+						</span>
+						<span class="index-row__type" data-morph="type">
+							{entry.data.type}
+						</span>
+						<span class="index-row__arrow" aria-hidden="true">
+							↗
+						</span>
+					</a>
+				</li>
+			))}
+		</ul>
+
+		<ul class="collection__grid" role="list" data-collection-list="grid" hidden>
+			{entries.map((entry, i) => (
+				<li data-category={entry.data.category} data-slug={entry.id}>
+					<ProjectCard
+						href={hrefs[i]}
+						title={entry.data.title}
+						year={entry.data.year}
+						cover={entry.data.cover}
+						coverAlt={entry.data.coverAlt}
+						coverPosition={entry.data.coverPosition}
+						sizes={gridSizes}
+						headingLevel="h2"
+						type={entry.data.type}
+						tone="ink"
+					/>
+				</li>
+			))}
+		</ul>
+
+		{preview && (
+			<div class="index-preview" aria-hidden="true" data-index-preview data-state="hidden">
+				{/* Inert until a fine pointer arrives, so touch never requests the covers. */}
+				<template>
+					<div class="index-preview__frame">
+						{entries.map((entry) => (
+							<div class="index-preview__item" data-slug={entry.id}>
+								<Picture
+									src={entry.data.cover}
+									alt=""
+									widths={[280, 360, 560, 720]}
+									sizes={previewSizes}
+									formats={['avif', 'webp']}
+									decoding="async"
+									style={`object-position: ${entry.data.coverPosition ?? 'center'}`}
+								/>
+							</div>
+						))}
+					</div>
+				</template>
+			</div>
+		)}
+	</div>
+</section>
+
+<script>
+	import '../../lib/sheet-collection';
+	import '../../lib/index-preview';
+</script>

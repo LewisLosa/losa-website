@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import RichText from '../../components/RichText.astro';
+import { about, aboutLead, portrait } from '../../data/about';
+import { langOf, langPaths, localize } from '../../lib/i18n';
+import { aboutSchema } from '../../lib/schema';
+import '../../styles/about.css';
+
+export const getStaticPaths = langPaths;
+
+const lang = langOf(Astro.url.pathname);
+const { title, portraitAlt, greeting, intro, origin, sections } = about[lang];
+const sectionId = (title: string) =>
+	`about-${title
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '')}`;
+---
+
+<Layout title={title} description={aboutLead(lang)} schema={await aboutSchema(lang)} markdown>
+	<div class="about page">
+		<section class="about-intro" aria-labelledby="about-greeting">
+			<div class="about-portrait">
+				<Image
+					class="about-portrait__img"
+					src={portrait}
+					alt={portraitAlt}
+					width={720}
+					widths={[480, 720, 960, 1440]}
+					sizes="(min-width: 1920px) 714px, (min-width: 1280px) 44vw, (min-width: 1024px) 480px, (min-width: 768px) 440px, calc(125vw - 52px)"
+					loading="eager"
+					fetchpriority="high"
+					decoding="sync"
+				/>
+			</div>
+			<div class="about-bio">
+				<h1 class="about-greeting" id="about-greeting" data-intro-title data-menu-heading data-menu-roll>
+					{greeting}
+				</h1>
+				<p class="about-lead" data-menu-roll>
+					<RichText lines={intro} />
+				</p>
+				<div class="about-origin">
+					{origin.map((paragraph) => (
+						<p data-menu-roll>
+							{paragraph.map((line) => (
+								<span class="about-line">{line}</span>
+							))}
+						</p>
+					))}
+				</div>
+			</div>
+		</section>
+
+		<div class="about-sections">
+			{sections.map((section) => (
+				<section class="about-section" aria-labelledby={sectionId(section.title)}>
+					<h2 class="about-section__title" id={sectionId(section.title)}>
+						{section.title}
+					</h2>
+					<div class="about-section__text">
+						{section.paragraphs.map((paragraph) => (
+							<p>{paragraph}</p>
+						))}
+						{section.link && (
+							<a class="about-section__link touch" href={localize(lang, section.link.href)}>
+								{section.link.label}
+							</a>
+						)}
+					</div>
+				</section>
+			))}
+		</div>
+	</div>
+</Layout>

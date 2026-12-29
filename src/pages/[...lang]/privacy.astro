@@ -1,0 +1,68 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { privacy, privacyEmail } from '../../data/privacy';
+import { langOf, langPaths } from '../../lib/i18n';
+import '../../styles/about.css';
+
+export const getStaticPaths = langPaths;
+
+const { title, description, updated, sections } = privacy[langOf(Astro.url.pathname)];
+---
+
+<Layout title={title} description={description}>
+	<div class="about privacy page">
+		<h1 class="about-greeting" data-intro-title>
+			{title}
+		</h1>
+		<p class="privacy__updated">{updated}</p>
+		<div class="about-sections">
+			{sections.map((section, i) => (
+				<section class="about-section" aria-labelledby={`privacy-${i}`}>
+					<h2 class="about-section__title" id={`privacy-${i}`}>
+						{section.title}
+					</h2>
+					<div class="about-section__text">
+						{section.paragraphs.map((paragraph) => (
+							<p>{paragraph}</p>
+						))}
+						{i === sections.length - 1 && (
+							<a class="about-section__link touch" href={`mailto:${privacyEmail}`}>
+								{privacyEmail}
+							</a>
+						)}
+					</div>
+				</section>
+			))}
+		</div>
+	</div>
+</Layout>
+
+<style>
+	.privacy {
+		--ab-title: 28px;
+		--ab-title-lh: 34px;
+		--ab-text: 18px;
+		--ab-text-lh: 28px;
+		--ab-text-gap: 18px;
+		--ab-link: 18px;
+		--ab-link-lh: 28px;
+		--ab-story-top: 64px;
+		--ab-story-gap: 56px;
+	}
+
+	.privacy__updated {
+		margin: 12px 0 0;
+		color: var(--muted);
+		font-size: 18px;
+		line-height: 28px;
+		letter-spacing: var(--track-text);
+	}
+
+	.privacy .about-section__link {
+		text-decoration-color: currentColor;
+	}
+
+	.privacy .about-section__text p {
+		max-width: 68ch;
+	}
+</style>

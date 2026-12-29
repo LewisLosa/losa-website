@@ -1,0 +1,25 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Sheet from '../../components/sheet/Sheet.astro';
+import ContactLetter from '../../components/contact/ContactLetter.astro';
+import { contact } from '../../data/contact';
+import { langOf, langPaths, localize } from '../../lib/i18n';
+
+export const getStaticPaths = langPaths;
+
+const lang = langOf(Astro.url.pathname);
+const { title, description } = contact[lang];
+const home = localize(lang, '/');
+---
+
+<Layout title={title} description={description}>
+	<Sheet id="contact" surface="paper" open closeHref={home} labelledby="contact-title" class="contact-sheet">
+		<Fragment slot="header" />
+		<ContactLetter closeHref={home} />
+	</Sheet>
+</Layout>
+
+<script>
+	import { closeToTarget } from '../../components/contact/standalone';
+	closeToTarget('contact');
+</script>

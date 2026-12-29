@@ -1,0 +1,81 @@
+---
+// Rendered twice by ProjectDetail: "actions" under the text and "figure" beside it. Both open one overlay.
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import MediaFrame from '../blocks/MediaFrame.astro';
+import { collectionText } from '../../../data/collections';
+import { langOf } from '../../../lib/i18n';
+import { sharedId, videoSources } from './media';
+import '../../../styles/project-interactive.css';
+
+type Block = Extract<CollectionEntry<'projects'>['data']['blocks'][number], { type: 'replay' }>;
+
+interface Props {
+	block: Block;
+	part: 'actions' | 'figure';
+}
+
+const { block, part } = Astro.props;
+const id = sharedId(block, 'replay');
+const video = videoSources(block.recording.src);
+const splitSizes = '(min-width: 1920px) 1165px, (min-width: 768px) 60vw, 100vw';
+---
+
+{part === 'actions' ? (
+	<div class="replay-actions">
+		<a class="replay-actions__trigger touch" href={video.mp4} data-overlay-open={id}>
+			<Image
+				class="replay-actions__image"
+				src={block.trigger.src}
+				alt={block.trigger.alt}
+				widths={[block.trigger.src.width]}
+				sizes="213px"
+				loading="lazy"
+				decoding="async"
+			/>
+		</a>
+		<a class="replay-actions__play touch" href={video.mp4} data-overlay-open={id}>
+			{block.action.label}
+		</a>
+	</div>
+) : (
+	<project-overlay class="overlay-host" data-overlay={id}>
+		<a
+			class="replay-figure"
+			href={video.mp4}
+			data-overlay-open={id}
+			aria-label={block.action.label.replace(/\s*↗$/, '')}
+		>
+			<MediaFrame image={block.still.src} alt={block.still.alt} sizes={splitSizes} />
+		</a>
+		<dialog class="overlay overlay--replay" id={id} aria-label={block.recording.alt}>
+			<div class="overlay__stage">
+				<div
+					class="overlay__media overlay__media--replay"
+					style={`--ratio: ${block.still.src.width / block.still.src.height}`}
+				>
+					<Image
+						class="overlay__still"
+						src={block.still.src}
+						alt={block.recording.alt}
+						widths={[800, block.still.src.width]}
+						sizes="(min-width: 1920px) 1512px, 92vw"
+						loading="lazy"
+						decoding="async"
+					/>
+					<video class="overlay__video" muted playsinline preload="none" aria-hidden="true" tabindex="-1">
+						{video.webm && <source src={video.webm} type="video/webm" />}
+						<source src={video.mp4} type="video/mp4" />
+					</video>
+				</div>
+			</div>
+			<button type="button" class="overlay__close" data-overlay-close autofocus>
+				{collectionText[langOf(Astro.url.pathname)].overlayClose}
+			</button>
+		</dialog>
+	</project-overlay>
+)}
+
+<script>
+	import '../client';
+</script>

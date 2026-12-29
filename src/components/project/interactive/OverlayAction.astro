@@ -1,0 +1,52 @@
+---
+// Without JS the label links to the image file.
+import type { CollectionEntry } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import { collectionText } from '../../../data/collections';
+import { langOf } from '../../../lib/i18n';
+import { uid } from './media';
+import '../../../styles/project-interactive.css';
+
+type Gallery = Extract<CollectionEntry<'projects'>['data']['blocks'][number], { type: 'gallery' }>;
+
+interface Props {
+	action: NonNullable<Gallery['items'][number]['action']>;
+}
+
+const { action } = Astro.props;
+const image = action.image;
+const id = uid('overlay');
+const full = image && (await getImage({ src: image.src, width: Math.min(image.src.width, 2400) }));
+---
+
+{image ? (
+	<project-overlay class="overlay-host overlay-action" data-overlay={id}>
+		<a class="overlay-action__link touch" href={full!.src} data-overlay-open={id}>
+			{action.label}
+		</a>
+		<dialog class="overlay overlay--image" id={id} aria-label={image.alt}>
+			<div class="overlay__stage">
+				<div class="overlay__media" style={`--ratio: ${image.src.width / image.src.height}`}>
+					<Image
+						class="overlay__still"
+						src={image.src}
+						alt={image.alt}
+						widths={[800, 1400, Math.min(image.src.width, 2400)]}
+						sizes="(min-width: 1920px) 1370px, 92vw"
+						loading="lazy"
+						decoding="async"
+					/>
+				</div>
+			</div>
+			<button type="button" class="overlay__close" data-overlay-close autofocus>
+				{collectionText[langOf(Astro.url.pathname)].overlayClose}
+			</button>
+		</dialog>
+	</project-overlay>
+) : (
+	<span class="overlay-action__link">{action.label}</span>
+)}
+
+<script>
+	import '../client';
+</script>

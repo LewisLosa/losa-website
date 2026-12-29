@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import MediaFrame from './MediaFrame.astro';
+import { assetName, widthsFor } from './frames';
+import OverlayAction from '../interactive/OverlayAction.astro';
+
+type Gallery = Extract<CollectionEntry<'projects'>['data']['blocks'][number], { type: 'gallery' }>;
+
+interface Props {
+	block: Gallery;
+	fullSizes: string;
+	halfSizes: string;
+}
+
+const { block, fullSizes, halfSizes } = Astro.props;
+const first = assetName(block.items[0].src);
+const variant =
+	first === 'appointment-calendar'
+		? 'studies'
+		: first === 'service-directory'
+			? 'services'
+			: first === 'lighthouse-mobile'
+				? 'lighthouse'
+				: block.items.some((item) => item.action)
+					? 'finance'
+					: undefined;
+---
+
+{block.layout === 'phones' ? (
+	<div class="project-phones">
+		{block.items.map((item) => (
+			<div class="project-phones__item">
+				<Image
+					src={item.src}
+					alt={item.alt}
+					widths={widthsFor(item.src, [200, 400])}
+					sizes="(min-width: 768px) 23vw, 82px"
+					loading="lazy"
+					decoding="async"
+				/>
+			</div>
+		))}
+	</div>
+) : (
+	<div class:list={['project-gallery', `project-gallery--${block.layout}`, variant && `project-gallery--${variant}`]}>
+		{block.items.map((item) => (
+			<figure class="project-gallery__item">
+				<MediaFrame image={item.src} alt={item.alt} sizes={block.layout === 'row' ? halfSizes : fullSizes} />
+				{(item.caption || item.action) && (
+					<figcaption class="project-gallery__caption">
+						{item.caption && <span>{item.caption}</span>}
+						{item.action && <OverlayAction action={item.action} />}
+					</figcaption>
+				)}
+			</figure>
+		))}
+	</div>
+)}

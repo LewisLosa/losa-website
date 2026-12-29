@@ -1,0 +1,144 @@
+---
+import '../styles/global.css';
+import SiteNav from '../components/SiteNav.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PageTransition from '../components/PageTransition.astro';
+import { ui } from '../data/ui';
+import { basePath, langOf, langs, localize } from '../lib/i18n';
+
+interface Props {
+	title?: string;
+	description: string;
+	ogImage?: string;
+	ogImageAlt?: string;
+	closing?: 'contact' | 'next' | 'compact';
+	noindex?: boolean;
+	/** Path without a language prefix. */
+	canonicalPath?: string;
+	schema?: object;
+	article?: { published: string; modified: string };
+	markdown?: boolean;
+}
+
+const siteName = 'Eyüp Şengöz';
+const lang = langOf(Astro.url.pathname);
+const t = ui[lang];
+const path = basePath(Astro.url.pathname);
+const {
+	title,
+	description,
+	ogImage = lang === 'tr' ? '/og-tr.png' : '/og.png',
+	ogImageAlt = t.ogImageAlt,
+	closing = 'contact',
+	noindex = false,
+	canonicalPath = path,
+	schema,
+	article,
+	markdown = false,
+} = Astro.props;
+const fullTitle = title ? `${title} — ${siteName}` : `${siteName} — ${t.tagline}`;
+const canonical = new URL(localize(lang, canonicalPath), Astro.site);
+const ogUrl = new URL(ogImage, Astro.site);
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{fullTitle}</title>
+		<meta name="description" content={description} />
+		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+		{!noindex && (
+			<>
+				{langs.map((code) => (
+					<link rel="alternate" hreflang={code} href={new URL(localize(code, canonicalPath), Astro.site)} />
+				))}
+				<link rel="alternate" hreflang="x-default" href={new URL(canonicalPath, Astro.site)} />
+			</>
+		)}
+		<meta name="author" content={siteName} />
+		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)" />
+		<meta name="color-scheme" content="light dark" />
+
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+		<meta property="og:type" content={article ? 'article' : 'website'} />
+		{article && (
+			<>
+				<meta property="article:published_time" content={article.published} />
+				<meta property="article:modified_time" content={article.modified} />
+				<meta property="article:author" content={new URL(localize(lang, '/about/'), Astro.site)} />
+			</>
+		)}
+		<meta property="og:site_name" content="losa." />
+		<meta property="og:title" content={fullTitle} />
+		<meta property="og:description" content={description} />
+		{!noindex && <meta property="og:url" content={canonical} />}
+		<meta property="og:image" content={ogUrl} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={ogImageAlt} />
+		<meta property="og:locale" content={lang === 'tr' ? 'tr_TR' : 'en_US'} />
+		<meta name="twitter:card" content="summary_large_image" />
+
+		<link
+			rel="alternate"
+			type="application/rss+xml"
+			title={`${siteName} — ${t.feedTitle}`}
+			href={localize(lang, '/rss.xml')}
+		/>
+		{markdown && <link rel="alternate" type="text/markdown" href={`${localize(lang, canonicalPath)}index.md`} />}
+		<link rel="describedby" type="text/plain" href={localize(lang, '/llms.txt')} />
+		{schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
+
+		<link rel="preload" href="/fonts/instrument-sans-variable.woff2" as="font" type="font/woff2" crossorigin />
+		<meta name="generator" content={Astro.generator} />
+		<script is:inline>
+			if (window.top !== window.self) document.documentElement.setAttribute('data-menu-preview', '');
+			else {
+				// Play the entrance only on the first arrival from outside the site.
+				try {
+					const first = !sessionStorage.getItem('losa:visited');
+					sessionStorage.setItem('losa:visited', '1');
+					if (
+						first &&
+						!location.hash &&
+						!document.referrer.startsWith(location.origin + '/') &&
+						performance.getEntriesByType('navigation')[0]?.type === 'navigate' &&
+						!matchMedia('(prefers-reduced-motion: reduce)').matches
+					)
+						document.documentElement.setAttribute('data-intro', '');
+				} catch {
+					// Storage blocked: no entrance.
+				}
+			}
+		</script>
+		<PageTransition />
+	</head>
+	<body>
+		<a class="skip-link" href="#main">
+			{t.skip}
+		</a>
+		<SiteNav>
+			<main id="main" tabindex="-1">
+				<slot />
+			</main>
+			<SiteFooter closing={closing}>
+				<slot name="next" slot="next" />
+			</SiteFooter>
+		</SiteNav>
+		<script>
+			import '../lib/analytics';
+		</script>
+	</body>
+</html>
+
+<style>
+	main:focus {
+		outline: none;
+	}
+</style>

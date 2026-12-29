@@ -1,0 +1,105 @@
+---
+// Loops between an open and a resolved figure; holds the open one with reduced motion.
+interface Props {
+	kind: 'simplicity' | 'ownership' | 'longevity';
+}
+
+const { kind } = Astro.props;
+const CX = 420;
+const CY = 360;
+
+type Shape = { open: string; resolved: string };
+let contours: Shape[] = [];
+let origin: Shape;
+let unit: 'circle' | 'diamond';
+
+if (kind === 'simplicity') {
+	unit = 'circle';
+	contours = Array.from({ length: 18 }, (_, i) => ({
+		open: `translate(${CX}px, ${CY}px) rotate(${i * 10}deg) scale(240, 92.5)`,
+		resolved: `translate(${CX}px, ${CY}px) rotate(${i * 10}deg) scale(210, 210)`,
+	}));
+	origin = { open: `translate(${CX}px, ${CY}px)`, resolved: `translate(${CX}px, ${CY}px)` };
+} else if (kind === 'ownership') {
+	unit = 'diamond';
+	contours = Array.from({ length: 7 }, (_, i) => ({
+		open: `translate(${CX}px, ${213 + 49 * i}px) scale(255, 112)`,
+		resolved: `translate(${CX}px, ${324 + 12 * i}px) scale(255, 112)`,
+	}));
+	origin = { open: `translate(${CX}px, ${CY}px)`, resolved: `translate(${CX}px, ${CY}px)` };
+} else {
+	unit = 'circle';
+	contours = Array.from({ length: 14 }, (_, i) => {
+		const r = 240 - 16 * i;
+		return {
+			open: `translate(${CX}px, ${CY + 16 * i}px) scale(${r}, ${r})`,
+			resolved: `translate(${CX}px, ${CY}px) scale(${r}, ${r})`,
+		};
+	});
+	origin = { open: `translate(${CX}px, 568px)`, resolved: `translate(${CX}px, ${CY}px)` };
+}
+
+const style = (s: Shape) => `--open: ${s.open}; --resolved: ${s.resolved}`;
+---
+
+<svg class="approach-motion" viewBox="0 0 840 720" aria-hidden="true" focusable="false">
+	{contours.map((c) =>
+		unit === 'circle' ? (
+			<circle class="approach-motion__shape" r="1" style={style(c)} />
+		) : (
+			<path class="approach-motion__shape" d="M0 -1L1 0L0 1L-1 0Z" style={style(c)} />
+		),
+	)}
+	<circle class="approach-motion__origin" r="8" style={style(origin)}></circle>
+</svg>
+
+<style>
+	.approach-motion {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 840 / 720;
+		overflow: visible;
+	}
+
+	.approach-motion__shape,
+	.approach-motion__origin {
+		transform-box: view-box;
+		transform-origin: 0 0;
+		transform: var(--open);
+		animation: approach-cycle 6.8s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+	}
+
+	.approach-motion__shape {
+		fill: none;
+		stroke: var(--ink);
+		stroke-width: var(--motion-stroke);
+		vector-effect: non-scaling-stroke;
+	}
+
+	.approach-motion__origin {
+		fill: var(--ink);
+	}
+
+	/* 2.4 s open, 1.6 s to resolved, 1.2 s resolved, 1.6 s back. */
+	@keyframes approach-cycle {
+		0%,
+		35.294% {
+			transform: var(--open);
+		}
+		58.824%,
+		76.471% {
+			transform: var(--resolved);
+		}
+		100% {
+			transform: var(--open);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.approach-motion__shape,
+		.approach-motion__origin {
+			animation: none;
+		}
+	}
+</style>

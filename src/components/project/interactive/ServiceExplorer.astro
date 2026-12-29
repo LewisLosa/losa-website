@@ -1,0 +1,67 @@
+---
+// A plain list without JS; project-service-explorer turns it into tabs.
+import type { CollectionEntry } from 'astro:content';
+import { uid } from './media';
+import '../../../styles/project-interactive.css';
+import { ui } from '../../../data/ui';
+import { langOf } from '../../../lib/i18n';
+
+type Block = Extract<CollectionEntry<'projects'>['data']['blocks'][number], { type: 'service-explorer' }>;
+
+interface Props {
+	block: Block;
+}
+
+const { block } = Astro.props;
+const t = ui[langOf(Astro.url.pathname)];
+const id = uid('services');
+---
+
+<project-service-explorer class="service-explorer">
+	<div class="service-explorer__layout">
+		<div class="service-explorer__tabs" aria-label={t.services} data-tablist hidden>
+			{block.services.map((service, i) => (
+				<button
+					type="button"
+					class="service-explorer__tab"
+					id={`${id}-tab-${i}`}
+					data-tab
+					aria-controls={`${id}-panel-${i}`}
+					aria-selected={i === 0 ? 'true' : 'false'}
+					tabindex={i === 0 ? 0 : -1}
+				>
+					<span class="service-explorer__name">{service.name}</span>
+					<span class="service-explorer__marker" aria-hidden="true" />
+				</button>
+			))}
+		</div>
+		<div class="service-explorer__module">
+			<p class="service-explorer__repo">{block.repository}</p>
+			<ul class="service-explorer__paths" aria-label={t.importsIn(block.repository)}>
+				{block.services.map((service, i) => (
+					<li class="service-explorer__path" data-path aria-current={i === 0 ? 'true' : undefined}>
+						{service.path}
+					</li>
+				))}
+			</ul>
+			<div class="service-explorer__panels">
+				{block.services.map((service, i) => (
+					<section
+						class="service-explorer__panel"
+						id={`${id}-panel-${i}`}
+						data-panel
+						aria-labelledby={`${id}-tab-${i}`}
+					>
+						<p class="service-explorer__service">{service.name}</p>
+						<h3 class="service-explorer__title">{service.title}</h3>
+						<p class="service-explorer__text">{service.text}</p>
+					</section>
+				))}
+			</div>
+		</div>
+	</div>
+</project-service-explorer>
+
+<script>
+	import '../client';
+</script>

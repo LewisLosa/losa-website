@@ -1,0 +1,296 @@
+---
+import { backToTop, copyright, cvVisible, socials } from '../data/site';
+import { home } from '../data/home';
+import { privacy } from '../data/privacy';
+import { ui } from '../data/ui';
+import { basePath, langOf, langs, localize } from '../lib/i18n';
+
+interface Props {
+	closing?: 'contact' | 'next' | 'compact';
+}
+
+const { closing = 'contact' } = Astro.props;
+const lang = langOf(Astro.url.pathname);
+const t = ui[lang];
+const path = basePath(Astro.url.pathname);
+const external = socials.filter((link) => link.href.startsWith('http'));
+---
+
+<footer class:list={['site-footer', `site-footer--${closing}`, 'page']}>
+	{closing === 'contact' && (
+		<div class="site-contact">
+			<a class="site-contact__cta" href={localize(lang, '/contact/')} data-overlay="contact">
+				{home[lang].getInTouch}
+			</a>
+			<ul class="site-social" role="list" aria-label={t.elsewhere}>
+				{external.map((link) => (
+					<li>
+						<a class="touch" href={link.href} target="_blank" rel="noopener noreferrer">
+							{link.label} ↗<span class="visually-hidden"> {t.newTab}</span>
+						</a>
+					</li>
+				))}
+				{cvVisible && (
+					<li>
+						<a class="touch" href={localize(lang, '/cv/')} data-overlay="cv">
+							CV ↗
+						</a>
+					</li>
+				)}
+			</ul>
+		</div>
+	)}
+	{closing === 'next' && (
+		<div class="site-next">
+			<slot name="next" />
+		</div>
+	)}
+	{closing === 'compact' ? (
+		<div class="site-footer__row site-footer__row--compact">
+			<p>{copyright}</p>
+			<ul class="site-social" role="list" aria-label={t.elsewhere}>
+				{external.map((link) => (
+					<li>
+						<a class="touch" href={link.href} target="_blank" rel="noopener noreferrer">
+							{link.label} ↗<span class="visually-hidden"> {t.newTab}</span>
+						</a>
+					</li>
+				))}
+				{cvVisible && (
+					<li>
+						<a class="touch" href={localize(lang, '/cv/')} data-overlay="cv">
+							CV ↗
+						</a>
+					</li>
+				)}
+			</ul>
+		</div>
+	) : (
+		<div class="site-footer__row">
+			<p>
+				{copyright}{' '}
+				<a class="site-footer__privacy touch" href={localize(lang, '/privacy/')}>
+					{privacy[lang].label}
+				</a>
+			</p>
+			<nav class="site-lang" aria-label={t.language}>
+				{[...langs].reverse().map((code, i) => (
+					<>
+						{i > 0 && <span aria-hidden="true"> / </span>}
+						<a
+							class="touch"
+							href={localize(code, path)}
+							hreflang={code}
+							lang={code}
+							aria-label={code === 'tr' ? 'Türkçe' : 'English'}
+							aria-current={code === lang ? 'true' : undefined}
+							data-lang-choice={code}
+						>
+							{code.toUpperCase()}
+						</a>
+					</>
+				))}
+			</nav>
+			{/* No element may have id="top": the browser then scrolls to the start by itself. */}
+			<a class="touch" href="#top">
+				{backToTop[lang]}
+			</a>
+		</div>
+	)}
+</footer>
+
+<script>
+	import './contact/overlays';
+	import '../lib/footer-reveal';
+	import '../lib/language';
+</script>
+
+<style>
+	.site-footer {
+		display: flex;
+		flex-direction: column;
+		padding-bottom: 40px;
+		font-weight: 500;
+		letter-spacing: var(--track-ui);
+	}
+
+	.site-footer--contact {
+		gap: var(--closing-gap);
+		padding-top: var(--space-closing);
+	}
+
+	.site-footer--next {
+		gap: var(--closing-next-gap);
+		padding-top: var(--closing-next-top);
+		padding-bottom: 46px;
+	}
+
+	.site-footer--compact {
+		padding-top: var(--closing-compact-top);
+	}
+
+	.site-contact {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+
+	.site-contact__cta {
+		align-self: flex-start;
+		font-size: var(--contact-size);
+		line-height: var(--contact-lh);
+		letter-spacing: var(--track-display);
+		white-space: nowrap;
+		transition: color var(--link-duration) var(--ease-out);
+	}
+
+	.site-social {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		font-size: 15px;
+		line-height: 40px;
+	}
+
+	.site-social a,
+	.site-footer__row a {
+		transition: color var(--link-duration) var(--ease-out);
+	}
+
+	@media (hover: hover) {
+		.site-contact__cta:hover,
+		.site-social a:hover {
+			color: var(--muted);
+		}
+
+		.site-footer__row a:hover {
+			color: var(--text);
+		}
+	}
+
+	.site-contact__cta:active,
+	.site-social a:active {
+		color: var(--muted);
+	}
+
+	.site-footer__row {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		font-size: 15px;
+		line-height: 22px;
+		color: var(--muted);
+	}
+
+	.site-footer__privacy {
+		display: block;
+		width: fit-content;
+		margin-top: 8px;
+	}
+
+	.site-lang {
+		white-space: pre;
+	}
+
+	.site-lang [aria-current] {
+		color: var(--text);
+	}
+
+	@media (min-width: 768px) {
+		.site-contact {
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: center;
+			gap: 24px;
+		}
+
+		.site-contact__cta {
+			align-self: auto;
+		}
+
+		.site-social {
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 4px;
+			font-size: 18px;
+			line-height: 26px;
+			text-align: right;
+		}
+
+		.site-footer__row {
+			font-size: 18px;
+			line-height: 24px;
+		}
+
+		.site-footer__privacy {
+			display: inline-block;
+			margin: 0 0 0 20px;
+		}
+	}
+
+	.site-footer__row--compact {
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.site-footer__row--compact p {
+		min-height: 26px;
+	}
+
+	.site-footer__row--compact .site-social {
+		width: 100%;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 0;
+		font-size: 15px;
+		line-height: 36px;
+		color: var(--text);
+		text-align: right;
+	}
+
+	.site-footer__row--compact .site-social li:nth-child(1) {
+		width: 62px;
+	}
+
+	.site-footer__row--compact .site-social li:nth-child(2) {
+		width: 85px;
+	}
+
+	.site-footer__row--compact .site-social li:nth-child(3) {
+		width: 98px;
+	}
+
+	.site-footer__row--compact .site-social li:nth-child(4) {
+		width: 41px;
+	}
+
+	@media (min-width: 768px) {
+		.site-footer__row--compact {
+			flex-direction: row;
+			align-items: center;
+			gap: 24px;
+			height: 26px;
+		}
+
+		.site-footer__row--compact .site-social {
+			width: auto;
+			justify-content: flex-end;
+			gap: 32px;
+			font-size: 18px;
+			line-height: 26px;
+		}
+
+		.site-footer__row--compact .site-social li:nth-child(1) {
+			width: 74px;
+		}
+	}
+
+	/* 44 px rows, so neighbouring hit areas do not overlap. */
+	@media (min-width: 768px) and (pointer: coarse) {
+		.site-social {
+			gap: 0;
+			line-height: 44px;
+		}
+	}
+</style>

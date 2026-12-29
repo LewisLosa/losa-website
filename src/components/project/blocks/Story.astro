@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type Story = Extract<CollectionEntry<'projects'>['data']['blocks'][number], { type: 'story' }>;
+
+interface Props {
+	block: Story;
+	headingLevel: 'h2' | 'h3';
+}
+
+const { block, headingLevel: Heading } = Astro.props;
+---
+
+<section class="project-story">
+	{block.label && <Heading class="project-story__label">{block.label}</Heading>}
+	<div class="project-story__text">
+		{block.lead && (
+			<p class="project-story__lead">
+				{block.lead.map((line) => (
+					<span>{line}</span>
+				))}
+			</p>
+		)}
+		{block.paragraphs.map((text) => (
+			<p class="project-story__para">{text}</p>
+		))}
+	</div>
+</section>
