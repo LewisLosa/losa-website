@@ -69,8 +69,11 @@ const external = socials.filter((link) => link.href.startsWith('http'));
 		<div class="site-footer__row">
 			<p>
 				{copyright}{' '}
-				<a class="site-footer__privacy touch" href={localize(lang, '/privacy/')}>
+				<a class="site-footer__link touch" href={localize(lang, '/privacy/')}>
 					{privacy[lang].label}
+				</a>
+				<a class="site-footer__link touch" href="https://github.com/LewisLosa/portfolio">
+					{lang === 'tr' ? 'Açık Kaynak' : 'Open Source'}
 				</a>
 			</p>
 			<nav class="site-lang" aria-label={t.language}>
@@ -182,7 +185,7 @@ const external = socials.filter((link) => link.href.startsWith('http'));
 		color: var(--muted);
 	}
 
-	.site-footer__privacy {
+	.site-footer__link {
 		display: block;
 		width: fit-content;
 		margin-top: 8px;
@@ -222,7 +225,7 @@ const external = socials.filter((link) => link.href.startsWith('http'));
 			line-height: 24px;
 		}
 
-		.site-footer__privacy {
+		.site-footer__link {
 			display: inline-block;
 			margin: 0 0 0 20px;
 		}
