@@ -1,10 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
-  "installCommand": "bun install --frozen-lockfile",
-  "buildCommand": "bun run build",
+  "installCommand": "bunx bun@1.5.0 install --frozen-lockfile",
+  "buildCommand": "bun run build:vercel",
   "outputDirectory": "dist",
-  "git": { "deploymentEnabled": false },
+  "git": { "deploymentEnabled": { "**": false, "main": true } },
   "trailingSlash": true,
   "redirects": [
     {

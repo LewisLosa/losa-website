@@ -2,12 +2,14 @@
   "name": "losa-website",
   "type": "module",
   "version": "0.0.1",
+  "packageManager": "bun@1.5.0",
   "engines": {
-    "node": ">=22.23.4"
+    "node": "26.x"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:vercel": "VERCEL_DEPLOY_BUILD=1 astro build",
     "preview": "astro preview",
     "check": "prettier --check . && astro check",
     "format": "prettier --write .",
@@ -16,12 +18,13 @@
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
-    "astro": "^7.5.2"
+    "astro": "^7.5.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@aws-sdk/client-s3": "^3.1199.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   }
 }

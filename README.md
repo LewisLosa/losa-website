@@ -4,7 +4,7 @@ I built this site for myself.
 
 ## Run it locally
 
-Use Node 24 and Bun (`nix develop` sets up both if you use Nix).
+Use Node 26 LTS and the Bun version in `package.json` (`nix develop` sets up both if you use Nix).
 
 ```sh
 bun install --frozen-lockfile
@@ -17,7 +17,7 @@ Email is optional. To enable it, use your own [Cloudflare Worker](worker/wrangle
 
 ## Deploy
 
-`bun run build` serves images with the site by default. For the R2 setup, build with `IMAGE_CDN_ORIGIN`, upload that build’s generated images to R2, then deploy the same build. Vercel Git auto-deploys are off so the site never goes live before its images.
+Vercel builds `main` through its GitHub integration. The production build uploads its generated images to R2 before it becomes ready. Vercel’s GitHub Deployment Check then requires the `check` job to pass before the build goes live. Pull requests do not deploy.
 
 ## What you can reuse
 
