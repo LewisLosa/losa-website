@@ -1,0 +1,19 @@
+---
+// One viewer per page. Behaviour: src/lib/zoom.ts.
+import '../styles/zoom.css';
+import { collectionText } from '../data/collections';
+import { langOf } from '../lib/i18n';
+---
+
+<dialog class="zoom" data-zoom>
+	<div class="zoom__stage" data-zoom-stage>
+		<img class="zoom__image" alt="" draggable="false" />
+	</div>
+	<button type="button" class="zoom__close" data-zoom-close autofocus>
+		{collectionText[langOf(Astro.url.pathname)].overlayClose}
+	</button>
+</dialog>
+
+<script>
+	import '../lib/zoom';
+</script>

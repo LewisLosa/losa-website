@@ -3,6 +3,7 @@ import '../styles/global.css';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import PageTransition from '../components/PageTransition.astro';
+import ImageZoom from '../components/ImageZoom.astro';
 import { ui } from '../data/ui';
 import { basePath, langOf, langs, localize } from '../lib/i18n';
 
@@ -131,6 +132,7 @@ const ogUrl = new URL(ogImage, Astro.site);
 				<slot name="next" slot="next" />
 			</SiteFooter>
 		</SiteNav>
+		<ImageZoom />
 		<script>
 			import '../lib/analytics';
 		</script>

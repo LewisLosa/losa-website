@@ -8,6 +8,7 @@ import {
 	replaceSheetEntry,
 	type SheetPopstateDetail,
 } from './sheet';
+import { markZoomable } from './zoom';
 
 interface Item {
 	slug: string;
@@ -147,6 +148,7 @@ function setup(config: Config, dialog: HTMLDialogElement) {
 			const { html } = await prepare(item);
 			if (ticket !== request || !stillWanted()) return false;
 			body.innerHTML = html;
+			markZoomable(body);
 		} catch {
 			// A failed fragment or stylesheet should not stop the link from navigating.
 			if (ticket === request && stillWanted()) location.assign(item.href);
