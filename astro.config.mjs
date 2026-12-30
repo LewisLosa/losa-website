@@ -2,8 +2,19 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { imageTypes, publishImagesToR2 } from './scripts/r2-images.mjs';
 
-const imageCdn = process.env.IMAGE_CDN_ORIGIN ? new URL(process.env.IMAGE_CDN_ORIGIN) : undefined;
+const vercelBuild = process.env.VERCEL_DEPLOY_BUILD === '1';
+const vercelEnv = process.env.VERCEL_ENV;
+if (vercelBuild && !['production', 'preview', 'development'].includes(vercelEnv ?? '')) {
+	throw new Error('Enable Vercel system environment variables before deploying.');
+}
+const production = vercelBuild && vercelEnv === 'production';
+const imageCdn =
+	(!vercelBuild || production) && process.env.IMAGE_CDN_ORIGIN ? new URL(process.env.IMAGE_CDN_ORIGIN) : undefined;
+if (production && imageCdn?.protocol !== 'https:') {
+	throw new Error('Set the production IMAGE_CDN_ORIGIN to the public HTTPS origin of the R2 bucket.');
+}
 if (
 	imageCdn &&
 	(imageCdn.href !== `${imageCdn.origin}/` ||
@@ -27,7 +38,7 @@ export default defineConfig({
 	markdown: { syntaxHighlight: false },
 	build: {
 		assetsPrefix: imageOrigin
-			? { avif: imageOrigin, webp: imageOrigin, jpg: imageOrigin, jpeg: imageOrigin, png: imageOrigin, fallback: '/' }
+			? { ...Object.fromEntries(Object.keys(imageTypes).map((type) => [type, imageOrigin])), fallback: '/' }
 			: undefined,
 	},
 	security: {
@@ -44,6 +55,7 @@ export default defineConfig({
 		},
 	},
 	integrations: [
+		production && publishImagesToR2(),
 		sitemap({
 			filter: (page) => {
 				// Skip noindex sheet fragments and error pages.

@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:vercel": "VERCEL_DEPLOY_BUILD=1 astro build",
     "preview": "astro preview",
     "check": "prettier --check . && astro check",
     "format": "prettier --write .",
@@ -21,9 +22,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@aws-sdk/client-s3": "^3.1199.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
-    "typescript": "^6.0.3",
-    "vercel": "69.11.1"
+    "typescript": "^6.0.3"
   }
 }
