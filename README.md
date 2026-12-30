@@ -4,7 +4,7 @@ I built this site for myself.
 
 ## Run it locally
 
-Use Node 24 and Bun (`nix develop` sets up both if you use Nix).
+Use Node 26 LTS and the Bun version in `package.json` (`nix develop` sets up both if you use Nix).
 
 ```sh
 bun install --frozen-lockfile
@@ -17,7 +17,12 @@ Email is optional. To enable it, use your own [Cloudflare Worker](worker/wrangle
 
 ## Deploy
 
-`bun run build` serves images with the site by default. For the R2 setup, build with `IMAGE_CDN_ORIGIN`, upload that build’s generated images to R2, then deploy the same build. Vercel Git auto-deploys are off so the site never goes live before its images.
+GitHub Actions deploys only after checks and the site build pass on `main`. The production job builds with Vercel’s production settings, uploads the generated images to R2, then deploys that same build to Vercel. Vercel’s own Git auto-deploy stays off. Pull requests never deploy.
+
+In GitHub, restrict the `production` environment to `main` and configure:
+
+- **Secrets:** `VERCEL_TOKEN` (scoped to the Vercel project), `R2_ACCESS_KEY_ID`, and `R2_SECRET_ACCESS_KEY` (object read/write access to the image bucket only).
+- **Variables:** `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` (from `vercel link`), `IMAGE_CDN_ORIGIN` (the bucket’s public HTTPS origin), `R2_ENDPOINT_URL` (the R2 S3 API endpoint), and `R2_BUCKET` (the bucket name).
 
 ## What you can reuse
 
