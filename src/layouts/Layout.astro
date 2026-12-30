@@ -63,9 +63,10 @@ const ogUrl = new URL(ogImage, Astro.site);
 		<meta name="theme-color" content="#101010" media="(prefers-color-scheme: dark)" />
 		<meta name="color-scheme" content="light dark" />
 
-		<link rel="icon" href="/favicon.ico" sizes="32x32" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+		<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 
 		<meta property="og:type" content={article ? 'article' : 'website'} />
 		{article && (
