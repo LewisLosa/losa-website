@@ -579,10 +579,6 @@
 	cursor: pointer;
 }
 
-.overlay-action {
-	display: contents;
-}
-
 .overlay-action__link {
 	position: relative;
 	color: var(--muted);
