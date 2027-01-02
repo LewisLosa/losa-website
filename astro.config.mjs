@@ -45,7 +45,7 @@ export default defineConfig({
 		csp: {
 			directives: [
 				"default-src 'self'",
-				`img-src 'self' data:${imageOrigin ? ` ${imageOrigin}` : ''}`,
+				`img-src 'self' data: https://github.com/LewisLosa/resume/releases/ https://release-assets.githubusercontent.com${imageOrigin ? ` ${imageOrigin}` : ''}`,
 				"connect-src 'self' https://gateway.umami.is https://contact.losa.dev",
 				"frame-src 'self' https://challenges.cloudflare.com",
 				"form-action 'self'",
