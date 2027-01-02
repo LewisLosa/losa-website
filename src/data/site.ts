@@ -30,10 +30,7 @@ export const socials: readonly Link[] = [
 	{ label: 'Email', href: 'mailto:hello@losa.dev' },
 ];
 
-// Without an address every link to the CV is left out. For a new CV add src/assets/cv/cv-preview.png,
-// rename src/pages/[...lang]/_cv.astro to cv.astro and set the address here.
-export const cvDownloadUrl: string | undefined = undefined;
-export const cvVisible = cvDownloadUrl !== undefined;
+export const cvVisible = true;
 
 export const brand = 'losa.';
 export const copyright = '© 2026 Eyüp Şengöz';
