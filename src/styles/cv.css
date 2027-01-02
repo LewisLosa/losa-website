@@ -48,7 +48,7 @@
 
 .cv__actions {
 	position: absolute;
-	left: calc(785.5 * var(--u));
+	right: calc(40 * var(--u));
 	top: calc(16 * var(--u));
 	display: flex;
 	gap: calc(37.5 * var(--u));
@@ -80,6 +80,14 @@
 	background: var(--paper);
 }
 
+@media screen and (prefers-color-scheme: dark) {
+	.cv__page {
+		background: white;
+		filter: invert(1) brightness(0.84);
+		mix-blend-mode: screen;
+	}
+}
+
 @container cv (max-width: 719.98px) {
 	.cv__controls {
 		--u: calc(100cqi / 366);
@@ -103,8 +111,7 @@
 	}
 
 	.cv__actions {
-		left: auto;
-		right: calc(15.3 * var(--u));
+		right: calc(14 * var(--u));
 		top: calc(10.97 * var(--u));
 		gap: calc(25.714 * var(--u));
 	}

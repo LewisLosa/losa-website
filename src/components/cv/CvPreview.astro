@@ -1,6 +1,5 @@
 ---
-import { Image } from 'astro:assets';
-import { cv, downloadHref, previewImage } from '../../data/cv';
+import { cv } from '../../data/cv';
 import { ui } from '../../data/ui';
 import { langOf } from '../../lib/i18n';
 import '../../styles/cv.css';
@@ -12,6 +11,7 @@ interface Props {
 const { closeHref } = Astro.props;
 const lang = langOf(Astro.url.pathname);
 const t = cv[lang];
+const file = `https://github.com/LewisLosa/resume/releases/latest/download/eyup-sengoz-cv-${lang}`;
 ---
 
 <div class="cv">
@@ -20,7 +20,7 @@ const t = cv[lang];
 			{t.title}
 		</h1>
 		<div class="cv__actions">
-			<a class="cv__action touch" href={downloadHref} target="_blank" rel="noopener noreferrer" data-cv-download>
+			<a class="cv__action touch" href={`${file}.pdf`} target="_blank" rel="noopener noreferrer" data-cv-download>
 				{t.download}
 				<span class="visually-hidden"> {ui[lang].newTab}</span>
 			</a>
@@ -29,12 +29,5 @@ const t = cv[lang];
 			</a>
 		</div>
 	</div>
-	<Image
-		class="cv__page"
-		src={previewImage}
-		alt={t.previewAlt}
-		widths={[366, 720, 732, 960, 1050, 1440, 2083]}
-		sizes="(min-width: 1127px) 1050px, (min-width: 1024px) calc(87.5vw + 64px), (min-width: 768px) 93.75vw, calc(100vw - 24px)"
-		loading="eager"
-	/>
+	<img class="cv__page" src={`${file}.png`} alt={t.previewAlt} width="1654" height="2339" />
 </div>

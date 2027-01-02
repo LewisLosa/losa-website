@@ -1,15 +1,10 @@
 import type { Lang } from '../lib/i18n';
-import preview from '../assets/cv/cv-preview.png';
-import { cvDownloadUrl } from './site';
-
-export const previewImage = preview;
-export const downloadHref = cvDownloadUrl;
 
 const en = {
 	pageTitle: 'CV',
 	description: 'Curriculum vitae of Eyüp Şengöz.',
 	title: 'Curriculum vitae',
-	previewAlt: 'First page of Eyüp Şengöz’s CV, in Turkish.',
+	previewAlt: 'Eyüp Şengöz’s CV in English.',
 	download: 'Download ↗',
 	close: 'Close ×',
 };
